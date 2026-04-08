@@ -1,0 +1,72 @@
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { useContext } from "react";
+import { AuthContext } from "../context/AuthContext";
+
+// استيراد الصفحات
+import LandingPage from "../pages/auth/LandingPage"; 
+import SignIn from "../pages/auth/SignIn";
+import SignUp from "../pages/auth/SignUp";
+import VerifyOtp from "../pages/auth/VerifyOtp";
+import ResetPassword from "../pages/auth/ResetPassword";
+import OAuthSuccess from "../pages/auth/OAuthSuccess";
+import Profile from "../pages/profile/Profile"; // استيراد صفحة البروفايل الجديدة
+
+// مكون لحماية المسارات الخاصة
+const PrivateRoute = ({ children }) => {
+  const { accessToken } = useContext(AuthContext);
+  // لو مفيش توكن، بيرجعه للـ Sign In عشان يسجل دخول
+  return accessToken ? children : <Navigate replace to="/signin" />;
+};
+
+export default function Router() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        {/* الصفحة الرئيسية التي تظهر عند فتح التطبيق */}
+        <Route path="/" element={<LandingPage />} />
+
+        {/* مسارات المصادقة (Auth) */}
+        <Route path="/signin" element={<SignIn />} />
+        <Route path="/signup" element={<SignUp />} />
+        <Route path="/verify-otp" element={<VerifyOtp />} />
+        <Route path="/reset-password" element={<ResetPassword />} />
+        <Route path="/oauth-success" element={<OAuthSuccess />} />
+
+        {/* المسارات المحمية (تطلب تسجيل دخول) */}
+        
+        {/* صفحة البروفايل (سارة أحمد) */}
+        <Route
+          path="/profile"
+          element={
+            <PrivateRoute>
+              <Profile />
+            </PrivateRoute>
+          }
+        />
+
+        <Route
+          path="/home"
+          element={
+            <PrivateRoute>
+              <div className="p-10 text-2xl">Welcome Home!</div>
+            </PrivateRoute>
+          }
+        />
+
+        <Route
+          path="/admin-dashboard"
+          element={
+            <PrivateRoute>
+              <div className="p-10 text-red-600 text-2xl">
+                Admin Dashboard
+              </div>
+            </PrivateRoute>
+          }
+        />
+
+        {/* مسار احتياطي في حال كتب المستخدم URL غلط يرجعه للاندينج */}
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
+  );
+}

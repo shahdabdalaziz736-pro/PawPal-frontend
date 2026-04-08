@@ -1,0 +1,57 @@
+{
+  "sign_in": "Sign In",
+  "sign_up": "Sign Up",
+  "nav": {
+    "home": "Home",
+    "care": "Care",
+    "health": "Health",
+    "shop": "Shop",
+    "videos": "Videos",
+    "about": "About",
+    "faq": "FAQ",
+    "contact": "Contact"
+  },
+  "hero": {
+    "line1": "Trusted sitters, caring Vets,",
+    "line2": "And Everything Your Pet Needs,",
+    "line3": "All In One Place",
+    "learn_more": "Learn More"
+  },
+  "auth": {
+    "sign_up_title": "Sign Up",
+    "sign_in_title": "Sign In",
+    "name_label": "User Name",
+    "name_placeholder": "Enter Your Name",
+    "email_label": "Email",
+    "email_placeholder": "Enter Your Email",
+    "phone_label": "Phone Number",
+    "password_label": "Password",
+    "password_placeholder": "Enter Your Password",
+    "confirm_password_label": "Confirm Password",
+    "confirm_password_placeholder": "Confirm Your Password",
+    "sign_up_button": "Sign Up",
+    "signing_up": "Signing Up...",
+    "have_account": "Already have an account?",
+    "sign_in_link": "Sign In",
+    "check_email_title": "Check Your Email",
+    "otp_instruction": "Please Enter The 6 Digit Code Sent To",
+    "otp_expire": "OTP will expire in:",
+    "no_code": "Didn't receive the code?",
+    "resend_btn": "Resend",
+    "resending": "Resending...",
+    "submit_btn": "Submit",
+    "verifying": "Verifying...",
+    "passwords_dont_match": "Passwords do not match",
+    "name_required": "Name is required",
+    "email_invalid": "Please enter a valid email"
+  },
+  "profile": {
+    "loading": "Loading PawPal Profile...",
+    "personal_info": "Personal Info",
+    "edit_button": "Edit Profile",
+    "my_pets": "My Pets",
+    "add_pet": "Add a Pet",
+    "no_pets": "No pets yet. Click \"Add a Pet\" to start!",
+    "location_placeholder": "Alexandria, Egypt"
+  }
+}
