@@ -1,10 +1,12 @@
-import React, { useEffect, useState } from "react";
+import React, { useContext, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import API from "../../services/api";
-import { Plus, Edit3 } from "lucide-react";
+import { AuthContext } from "../../context/AuthContext"; 
+import { Plus, Edit3, Loader2 } from "lucide-react";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import Footer from "../../components/layout/Footer";
+import { getUserPets, deletePet } from "../../services/api"; 
+import PetCard from "../../components/sections/PetCard"; 
 
 // Assets
 import logoSub1 from "../../assets/images/Mask-group.jpg"; 
@@ -18,26 +20,59 @@ import PhoneIcon from "../../assets/icons/phone.svg";
 export default function Profile() {
   const { t, i18n } = useTranslation();
   const isAr = i18n.language === "ar";
-  const [userData, setUserData] = useState(null);
-  const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
 
-  useEffect(() => {
-    API.get("/users/profile")
-      .then((res) => {
-        setUserData(res.data);
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error("Error fetching profile", err);
-        setLoading(false);
-      });
-  }, []);
+  // سحب بيانات اليوزر من الـ Context
+  const { user: userData, loadingUser: loading } = useContext(AuthContext);
+  
+  // State محلية لتخزين الحيوانات
+  const [pets, setPets] = useState([]);
+  const [loadingPets, setLoadingPets] = useState(false);
 
-  if (loading) {
+  // جلب الحيوانات من الباك إيند
+  useEffect(() => {
+    const fetchPets = async () => {
+      if (!userData) return;
+
+      try {
+        setLoadingPets(true);
+        const response = await getUserPets();
+        setPets(response.data || []);
+      } catch (error) {
+        console.error("Error fetching pets:", error);
+      } finally {
+        setLoadingPets(false);
+      }
+    };
+
+    fetchPets();
+  }, [userData]); 
+
+  // دالة المسح
+  const handleDeletePet = async (petId) => {
+    if (window.confirm(t('profile.confirm_delete', 'Are you sure you want to delete this pet?'))) {
+      try {
+        await deletePet(petId);
+        // تحديث القائمة محلياً
+        setPets(prevPets => prevPets.filter(pet => (pet.id || pet.petId) !== petId));
+      } catch (error) {
+        console.error("Delete error:", error);
+        alert(t('profile.delete_failed', 'Failed to delete pet.'));
+      }
+    }
+  };
+
+  const getProfileImage = () => {
+    if (userData?.profileImageUrl) {
+      return `${userData.profileImageUrl}?t=${new Date().getTime()}`;
+    }
+    return logoSub1; 
+  };
+
+  if (loading && !userData) {
     return (
       <div className="min-h-screen flex items-center justify-center text-[#5D6D6A] text-xl font-Poppins">
-        {t('profile.loading', 'Loading...')}
+        <Loader2 className="animate-spin mr-2" /> {t('profile.loading', 'Loading...')}
       </div>
     );
   }
@@ -59,12 +94,12 @@ export default function Profile() {
             </h2>
 
             <div className="relative mb-8">
-              {/* تم إزالة border-dashed و border-[1.5px] من هنا */}
-              <div className="w-32 h-32 rounded-full p-1 flex items-center justify-center">
+              <div className="w-40 h-40 rounded-full border-4 border-[#78a19b]/30 flex items-center justify-center overflow-hidden bg-gray-100 shadow-sm transition-transform hover:scale-105">
                   <img
-                    className="w-full h-full rounded-full object-cover shadow-sm"
+                    className="w-full h-full object-cover" 
                     alt="Profile"
-                    src={userData?.profileImage || logoSub1} 
+                    src={getProfileImage()} 
+                    onError={(e) => { e.target.src = logoSub1; }} 
                   />
               </div>
             </div>
@@ -76,27 +111,33 @@ export default function Profile() {
             <div className="w-full space-y-6 px-4">
               <div className="flex items-center gap-4 text-[#5D6D6A]">
                 <img src={MailIcon} alt="mail" className="w-5 h-5 opacity-80" />
-                <span className="text-[16px] truncate">{userData?.email || "-"}</span>
+                <span className="text-[16px] truncate" title={userData?.email}>
+                  {userData?.email || "-"}
+                </span>
               </div>
               <div className="flex items-center gap-4 text-[#5D6D6A]">
                 <img src={PhoneIcon} alt="phone" className="w-5 h-5 opacity-80" />
-                <span className="text-[16px]" dir="ltr">{userData?.phone || "-"}</span>
+                <span className="text-[16px]" dir="ltr">
+                  {userData?.phone || t('profile.no_phone', 'No Phone')}
+                </span>
               </div>
               <div className="flex items-center gap-4 text-[#5D6D6A]">
                 <img src={MarkerIcon} alt="marker" className="w-5 h-5 opacity-80" />
-                <span className="text-[16px]">{userData?.address || "-"}</span>
+                <span className="text-[16px]">
+                  {userData?.address || t('profile.no_address', 'No Address')}
+                </span>
               </div>
             </div>
 
             <button 
-              onClick={() => navigate("/edit-profile")}
+              onClick={() => navigate("/edit-profile")} 
               className="mt-10 w-full py-3.5 bg-[#434D4B] text-white text-[18px] font-medium rounded-2xl hover:bg-[#353d3b] transition-all flex items-center justify-center gap-2 shadow-sm"
             >
               <Edit3 size={18} /> {t('profile.edit_button', 'Edit Profile')}
             </button>
           </motion.div>
 
-          {/* كارت الحيوانات */}
+          {/* قسم الحيوانات الأليفة (My Pets) */}
           <motion.div 
             initial={{ opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
@@ -120,21 +161,27 @@ export default function Profile() {
 
             <div className="w-full h-[1px] bg-gray-200 mb-10" />
 
-            {userData?.pets && userData.pets.length > 0 ? (
+            {loadingPets ? (
+              <div className="flex justify-center py-20">
+                <Loader2 className="animate-spin text-[#8FA7A3]" size={40} />
+              </div>
+            ) : (pets && pets.length > 0) ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-8">
-                {userData.pets.map((pet) => (
-                  <div key={pet.id} className="bg-white rounded-3xl overflow-hidden shadow-sm border border-gray-50 transition-all hover:shadow-md">
-                    <img src={pet.imageUrl} className="w-full h-40 object-cover" alt={pet.name} />
-                    <div className="p-5">
-                      <p className="font-bold text-[20px] text-black">{pet.name}</p>
-                      <p className="text-[15px] text-[#5D6D6A]">{pet.breed}</p>
-                    </div>
-                  </div>
+                {pets.map((pet) => (
+                  <PetCard 
+                    key={pet.id || pet.petId} 
+                    pet={pet} 
+                    // هنا التعديل المهم لربط الأزرار بالـ Edit
+                    onEdit={(id) => navigate(`/edit-pet/${id}`)}
+                    onDelete={handleDeletePet}
+                  />
                 ))}
               </div>
             ) : (
-              <div className="h-[350px] flex items-center justify-center text-gray-400 text-lg italic text-center">
-                 {t('profile.no_pets', 'You haven\'t added any pets yet.')}
+              <div className="h-[350px] flex flex-col items-center justify-center text-gray-400 text-center bg-white/50 rounded-3xl border-2 border-dashed border-gray-100">
+                  <p className="text-[20px] font-medium mb-2">{t('profile.no_pets_title', 'Your pet list is empty')}</p>
+                  <p className="text-[16px] mb-6">{t('profile.no_pets_desc', 'Add your first pet to start tracking their care!')}</p>
+                  <span className="text-5xl opacity-20 animate-bounce">🐾</span>
               </div>
             )}
           </motion.div>

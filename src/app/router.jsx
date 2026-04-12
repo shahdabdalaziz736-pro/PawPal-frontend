@@ -9,12 +9,15 @@ import SignUp from "../pages/auth/SignUp";
 import VerifyOtp from "../pages/auth/VerifyOtp";
 import ResetPassword from "../pages/auth/ResetPassword";
 import OAuthSuccess from "../pages/auth/OAuthSuccess";
-import Profile from "../pages/profile/Profile"; // استيراد صفحة البروفايل الجديدة
+import Profile from "../pages/profile/Profile";
+import EditProfile from "../pages/profile/EditProfile"; 
+import { AddPet } from "../pages/profile/AddPet"; 
 
-// مكون لحماية المسارات الخاصة
+/**
+ * مكون لحماية المسارات الخاصة (Route Guard)
+ */
 const PrivateRoute = ({ children }) => {
   const { accessToken } = useContext(AuthContext);
-  // لو مفيش توكن، بيرجعه للـ Sign In عشان يسجل دخول
   return accessToken ? children : <Navigate replace to="/signin" />;
 };
 
@@ -22,19 +25,17 @@ export default function Router() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* الصفحة الرئيسية التي تظهر عند فتح التطبيق */}
+        {/* المسارات العامة (Public Routes) */}
         <Route path="/" element={<LandingPage />} />
-
-        {/* مسارات المصادقة (Auth) */}
         <Route path="/signin" element={<SignIn />} />
         <Route path="/signup" element={<SignUp />} />
         <Route path="/verify-otp" element={<VerifyOtp />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/oauth-success" element={<OAuthSuccess />} />
 
-        {/* المسارات المحمية (تطلب تسجيل دخول) */}
+        {/* المسارات المحمية (Protected Routes) */}
         
-        {/* صفحة البروفايل (سارة أحمد) */}
+        {/* صفحة البروفايل الرئيسية */}
         <Route
           path="/profile"
           element={
@@ -45,10 +46,39 @@ export default function Router() {
         />
 
         <Route
+          path="/edit-profile"
+          element={
+            <PrivateRoute>
+              <EditProfile />
+            </PrivateRoute>
+          }
+        />
+
+        {/* مسار إضافة حيوان أليف جديد */}
+        <Route
+          path="/add-pet"
+          element={
+            <PrivateRoute>
+              <AddPet />
+            </PrivateRoute>
+          }
+        />
+
+        {/* ✅ السطر ده هو اللي كان ناقص: مسار تعديل حيوان أليف موجود */}
+        <Route
+          path="/edit-pet/:id"
+          element={
+            <PrivateRoute>
+              <AddPet />
+            </PrivateRoute>
+          }
+        />
+
+        <Route
           path="/home"
           element={
             <PrivateRoute>
-              <div className="p-10 text-2xl">Welcome Home!</div>
+              <div className="p-10 text-2xl font-Poppins text-[#434D4B]">Welcome Home! 🐾</div>
             </PrivateRoute>
           }
         />
@@ -57,14 +87,14 @@ export default function Router() {
           path="/admin-dashboard"
           element={
             <PrivateRoute>
-              <div className="p-10 text-red-600 text-2xl">
-                Admin Dashboard
+              <div className="p-10 text-red-600 text-2xl font-bold">
+                Admin Dashboard - Restricted Access
               </div>
             </PrivateRoute>
           }
         />
 
-        {/* مسار احتياطي في حال كتب المستخدم URL غلط يرجعه للاندينج */}
+        {/* Fallback: أي مسار غير معروف يرجع للـ Landing */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

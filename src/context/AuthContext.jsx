@@ -1,66 +1,81 @@
-import { createContext, useState, useEffect } from "react";
-import { decodeToken } from "../utils/token"; // هنستخدم الفانكشن اللي راجعناها سوا
+import { createContext, useState, useEffect, useCallback } from "react";
+import { fetchProfile } from "../services/authService"; 
 
 export const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
+  const [user, setUser] = useState(null);
   const [accessToken, setAccessToken] = useState(localStorage.getItem("accessToken") || null);
-  const [refreshToken, setRefreshToken] = useState(localStorage.getItem("refreshToken") || null);
-  
-  // بدل ما نعتمد على الـ role المخزن، هنفكه من التوكن عشان الأمان
-  const [role, setRole] = useState(() => {
+  const [role, setRole] = useState(localStorage.getItem("role") || null);
+  const [isInitialLoad, setIsInitialLoad] = useState(true);
+
+  /**
+   * استخدمنا useCallback عشان نمنع الـ Function إنها تتكريت من جديد كل شوية
+   * وده بيساعد جداً في منع الـ Infinite Loops في الـ useEffects اللي بتستخدمها
+   */
+  const refreshUserData = useCallback(async () => {
     const token = localStorage.getItem("accessToken");
     if (token) {
-      const decoded = decodeToken(token);
-      return decoded?.role || null; // الباك إند بيبعت الـ role جوه التوكن
+      try {
+        const data = await fetchProfile(); 
+        setUser(data);
+      } catch (err) {
+        console.error("Failed to refresh user data:", err);
+        // لو التوكن باظ أو انتهى، يفضل نمسحه عشان الـ Loop يوقف
+        if (err.response?.status === 401) {
+           // logout(); // اختياري حسب رغبتك في التعامل مع انتهاء الجلسة
+        }
+      }
     }
-    return null;
-  });
+    setIsInitialLoad(false);
+  }, []);
 
-  const saveAuth = ({ accessToken, refreshToken = null }) => {
-    if (!accessToken) return;
+  /**
+   * تحديث بيانات اليوزر محلياً (زي صورة البروفايل)
+   */
+  const updateUserLocally = (newData) => {
+    setUser((prev) => (prev ? { ...prev, ...newData } : newData));
+  };
 
-    // 1. حفظ في الـ LocalStorage
+  // التحميل الأول لبيانات اليوزر
+  useEffect(() => {
+    if (accessToken) {
+      refreshUserData();
+    } else {
+      setIsInitialLoad(false);
+    }
+  }, [accessToken, refreshUserData]);
+
+  const saveAuth = ({ accessToken, refreshToken, role }) => {
     localStorage.setItem("accessToken", accessToken);
-    if (refreshToken) {
-      localStorage.setItem("refreshToken", refreshToken);
-    }
-
-    // 2. فك الـ Role من التوكن الجديد وحفظه
-    const decoded = decodeToken(accessToken);
-    const userRole = decoded?.role || "PET_OWNER"; // قيمة افتراضية لو منجحش
-    localStorage.setItem("role", userRole);
-
-    // 3. تحديث الـ State
+    if (refreshToken) localStorage.setItem("refreshToken", refreshToken);
+    if (role) localStorage.setItem("role", role);
     setAccessToken(accessToken);
-    setRefreshToken(refreshToken);
-    setRole(userRole);
+    setRole(role);
   };
 
   const logout = () => {
-    // تمظيف كل البيانات
-    localStorage.clear(); // أضمن عشان نمسح أي بيانات تانية
-
+    localStorage.clear();
     setAccessToken(null);
-    setRefreshToken(null);
     setRole(null);
-
-    // التحويل للصفحة الرئيسية
+    setUser(null);
     window.location.href = "/";
   };
 
-  // قيمة الـ context اللي هتتوزع على الأبليكيشن
-  const value = {
-    role,
-    accessToken,
-    refreshToken,
-    saveAuth,
-    logout,
-    isAuthenticated: !!accessToken // معلومة سريعة هل اليوزر مسجل دخول ولا لأ
-  };
-
   return (
-    <AuthContext.Provider value={value}>
+    <AuthContext.Provider 
+      value={{ 
+        user, 
+        role, 
+        accessToken, 
+        saveAuth, 
+        logout, 
+        refreshUserData, 
+        updateUserLocally, 
+        isAuthenticated: !!accessToken,
+        isInitialLoad // ضفت ده عشان تقدري تمنعي الـ Profile من الرندر قبل ما الداتا تجهز
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
