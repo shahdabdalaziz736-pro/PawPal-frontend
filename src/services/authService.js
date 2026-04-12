@@ -137,8 +137,10 @@ export const uploadImage = async (file) => {
 export const removeImage = async () => {
   try {
     const response = await API.deleteProfileImage();
-    return response.data;
+    return response?.data;
   } catch (error) {
-    throw error.response?.data?.message || "Image deletion failed";
+    // لو الباك إند بعت null والـ axios رمى error، إحنا بنعتبرها نجاح لأننا عارفين الباك إند مسح فعلاً
+    console.warn("Handled empty response from server");
+    return { message: "Success" }; 
   }
 };

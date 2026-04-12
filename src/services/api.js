@@ -31,7 +31,7 @@ API.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-       // logic للتوكن المنتهي لو حابة
+       // logic للتوكن المنتهي
     }
     return Promise.reject(error);
   }
@@ -49,6 +49,8 @@ export const resetPassword = (data) => API.post("/auth/reset-password", data);
 export const getProfile = () => API.get("/users/profile");
 export const updateProfile = (profileData) => API.put("/users/editprofile", profileData);
 export const uploadProfileImage = (formData) => API.post("/users/upload-image", formData);
+// ✅ إضافة الميثود المفقودة هنا
+export const deleteProfileImage = () => API.delete("/users/delete-image");
 
 // --- Pet Endpoints ---
 export const addPet = (petData) => API.post("/pets/add", petData);
@@ -57,5 +59,6 @@ export const uploadPetImage = (petId, formData) => API.post(`/pets/upload-image/
 export const getUserPets = () => API.get("/pets");
 export const getPetById = (petId) => API.get(`/pets/${petId}`);
 export const deletePet = (petId) => API.delete(`/pets/${petId}`);
+export const deletePetImage = (petId) => API.delete(`/pets/${petId}/pet-image`);
 
 export default API;

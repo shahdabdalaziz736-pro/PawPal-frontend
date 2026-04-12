@@ -26,7 +26,9 @@ export default function Router() {
     <BrowserRouter>
       <Routes>
         {/* المسارات العامة (Public Routes) */}
+        {/* الصفحة الرئيسية (Landing Page) */}
         <Route path="/" element={<LandingPage />} />
+        
         <Route path="/signin" element={<SignIn />} />
         <Route path="/signup" element={<SignUp />} />
         <Route path="/verify-otp" element={<VerifyOtp />} />
@@ -64,7 +66,7 @@ export default function Router() {
           }
         />
 
-        {/* ✅ السطر ده هو اللي كان ناقص: مسار تعديل حيوان أليف موجود */}
+        {/* مسار تعديل حيوان أليف موجود */}
         <Route
           path="/edit-pet/:id"
           element={
@@ -74,11 +76,13 @@ export default function Router() {
           }
         />
 
+        {/* مسار الـ Home الفعلي بعد تسجيل الدخول (لو حابة تفرقي بينه وبين الـ Landing) */}
         <Route
           path="/home"
           element={
             <PrivateRoute>
-              <div className="p-10 text-2xl font-Poppins text-[#434D4B]">Welcome Home! 🐾</div>
+               {/* هنا ممكن تحطي LandingPage لو هي نفسها الصفحة الرئيسية بعد الدخول */}
+              <LandingPage /> 
             </PrivateRoute>
           }
         />

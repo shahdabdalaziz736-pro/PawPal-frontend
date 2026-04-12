@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next"; 
-import { addPet, uploadPetImage, getUserPets, updatePet } from "../../services/api"; 
+import { addPet, uploadPetImage, getUserPets, updatePet, deletePetImage } from "../../services/api"; 
 import { ChevronDown, Loader2, Trash2, ImageIcon } from "lucide-react"; 
 import Footer from "../../components/layout/Footer";
 import PawIconPath from "../../assets/images/logo.svg"; 
@@ -19,6 +19,7 @@ export const AddPet = () => {
   const [fetchingData, setFetchingData] = useState(isEditMode);
   const [imageFile, setImageFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
+  const [imageDeleted, setImageDeleted] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -60,10 +61,7 @@ export const AddPet = () => {
               vetInfo: pet.veterinaryInfo || ""
             });
             if (pet.petImageUrl) {
-                const fullUrl = pet.petImageUrl.startsWith('http') 
-                    ? pet.petImageUrl 
-                    : `http://localhost:8092/pawpal-uploads/pet-images/${pet.petImageUrl}`;
-                setPreviewUrl(fullUrl);
+                setPreviewUrl(pet.petImageUrl);
             }
           }
         } catch (error) {
@@ -97,6 +95,7 @@ export const AddPet = () => {
       if (previewUrl && imageFile) URL.revokeObjectURL(previewUrl);
       setImageFile(file);
       setPreviewUrl(URL.createObjectURL(file));
+      setImageDeleted(false);
     }
   };
 
@@ -104,6 +103,7 @@ export const AddPet = () => {
     if (previewUrl && imageFile) URL.revokeObjectURL(previewUrl);
     setImageFile(null);
     setPreviewUrl(null);
+    setImageDeleted(true); 
     if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
@@ -118,8 +118,8 @@ export const AddPet = () => {
         petType: formData.type, 
         breed: formData.breed,
         gender: formData.gender,
-        ageYears: parseInt(formData.ageYears) || 0,
-        ageMonths: parseInt(formData.ageMonths) || 0,
+        ageYears: formData.ageYears,
+        ageMonths: formData.ageMonths,
         weight: parseFloat(formData.weight) || 0,
         pottySchedule: formData.pottySchedule,
         energyLevel: formData.energyLevel,
@@ -136,13 +136,14 @@ export const AddPet = () => {
         response = await addPet(petPayload);
       }
 
-      const savedPet = response.data;
-      const targetId = savedPet.id || savedPet.petId || id;
+      const targetId = response.data.id || response.data.petId || id;
 
       if (imageFile && targetId) {
         const imageFormData = new FormData();
         imageFormData.append("file", imageFile);
         await uploadPetImage(targetId, imageFormData);
+      } else if (imageDeleted && isEditMode) {
+        await deletePetImage(targetId);
       }
 
       navigate("/profile");
@@ -156,34 +157,34 @@ export const AddPet = () => {
 
   if (fetchingData) {
     return (
-      <div className={`min-h-screen flex items-center justify-center text-[#5D6D6A] font-['Poppins']`} dir={isRtl ? "rtl" : "ltr"}>
-        <Loader2 className={`animate-spin ${isRtl ? 'ml-2' : 'mr-2'}`} /> {t('addPet.loading_data')}
+      <div className="min-h-screen flex items-center justify-center text-[#5D6D6A]">
+        <Loader2 className="animate-spin mr-2" /> {t('addPet.loading_data')}
       </div>
     );
   }
 
+  const inputStyle = "w-full h-11 bg-white rounded-xl border border-[#CCCCCC] px-4 outline-none focus:border-[#B59ECC] transition-all text-[15px]";
+  const textAreaStyle = "w-full bg-white rounded-xl border border-[#CCCCCC] p-4 outline-none resize-none focus:border-[#B59ECC] transition-all text-[15px]";
+
   return (
-    <div className={`min-h-screen bg-[#FCFAFA] flex flex-col font-['Poppins'] w-full overflow-x-hidden ${isRtl ? 'text-right' : 'text-left'}`} dir={isRtl ? "rtl" : "ltr"}>
+    <div className={`min-h-screen bg-[#FCFAFA] flex flex-col w-full overflow-x-hidden ${isRtl ? 'text-right' : 'text-left'}`} dir={isRtl ? "rtl" : "ltr"}>
       <main className="flex-grow py-10 px-4 flex flex-col items-center w-full">
-        <form onSubmit={handleSubmit} className="w-full max-w-[930px] bg-white rounded-[35px] shadow-[0px_10px_30px_rgba(0,0,0,0.05)] p-6 md:p-12 space-y-8 border border-gray-50 box-border">
-          {/* Header */}
+        <form onSubmit={handleSubmit} className="w-full max-w-[930px] bg-white rounded-[35px] shadow-[0px_10px_30px_rgba(0,0,0,0.05)] p-6 md:p-12 space-y-8 border border-gray-50">
+          
           <div className="space-y-1">
             <h1 className="text-[28px] md:text-[38px] font-bold text-[#1E1E1E] flex items-center gap-3">
               {isEditMode ? t('addPet.title_edit') : t('addPet.title_add')} 
-              <img src={PawIconPath} alt="Paw Icon" className="w-12 h-12" />
+              <img src={PawIconPath} alt="Paw" className="w-12 h-12" />
             </h1>
-            <p className="text-[#5D6D6A] text-base md:text-[17px] font-medium">
-              {t('addPet.subtitle')}
-            </p>
+            <p className="text-[#5D6D6A] text-base md:text-[17px] font-medium">{t('addPet.subtitle')}</p>
           </div>
 
-          {/* Image Upload Area */}
           <div className="flex items-center gap-6">
             <div className="relative w-36 h-36 rounded-full bg-[#F5F5F5] flex items-center justify-center overflow-hidden border border-gray-100 shadow-inner">
               {previewUrl ? (
-                <img src={previewUrl} className="w-full h-full object-cover" alt="Pet Preview" />
+                <img src={previewUrl} className="w-full h-full object-cover" alt="Preview" />
               ) : (
-                <img src={PawIconPath} className="w-16 h-16 opacity-20" alt="Placeholder" />
+                <img src={PawIconPath} className="w-16 h-16 opacity-15 grayscale" alt="Placeholder" />
               )}
             </div>
             <div className="flex flex-col gap-2 items-start">
@@ -199,14 +200,13 @@ export const AddPet = () => {
             </div>
           </div>
 
-          {/* Pet Details Section */}
           <section className="space-y-6">
             <h2 className="text-[20px] font-bold text-[#1E1E1E] border-b border-gray-100 pb-2">{t('addPet.details_section')}</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-6">
               <div className="flex flex-col gap-2">
                 <label className="text-[14px] font-bold text-[#1E1E1E]">{t('addPet.pet_type')}</label>
                 <div className="relative">
-                  <select name="type" value={formData.type} onChange={handleChange} className="w-full h-11 bg-white rounded-xl border border-[#CCCCCC] px-4 outline-none appearance-none focus:border-[#B59ECC] text-[15px]">
+                  <select name="type" value={formData.type} onChange={handleChange} className={`${inputStyle} appearance-none`}>
                     <option value="Dog">{t('addPet.dog')}</option>
                     <option value="Cat">{t('addPet.cat')}</option>
                   </select>
@@ -216,13 +216,13 @@ export const AddPet = () => {
 
               <div className="flex flex-col gap-2">
                 <label className="text-[14px] font-bold text-[#1E1E1E]">{t('addPet.pet_name')}</label>
-                <input name="name" required placeholder={t('addPet.name_placeholder')} value={formData.name} onChange={handleChange} className="h-11 bg-white rounded-xl border border-[#CCCCCC] px-4 outline-none focus:border-[#B59ECC] text-[15px]" />
+                <input name="name" required value={formData.name} onChange={handleChange} className={inputStyle} />
               </div>
 
               <div className="flex flex-col gap-2">
                 <label className="text-[14px] font-bold text-[#1E1E1E]">{t('addPet.gender')}</label>
                 <div className="relative">
-                  <select name="gender" value={formData.gender} onChange={handleChange} className="w-full h-11 bg-white rounded-xl border border-[#CCCCCC] px-4 outline-none appearance-none focus:border-[#B59ECC] text-[15px]">
+                  <select name="gender" value={formData.gender} onChange={handleChange} className={`${inputStyle} appearance-none`}>
                     <option value="Male">{t('addPet.male')}</option>
                     <option value="Female">{t('addPet.female')}</option>
                   </select>
@@ -232,32 +232,31 @@ export const AddPet = () => {
 
               <div className="flex flex-col gap-2">
                 <label className="text-[14px] font-bold text-[#1E1E1E]">{t('addPet.weight')}</label>
-                <input name="weight" type="number" step="0.1" placeholder="e.g. 10.5" value={formData.weight} onChange={handleChange} className="h-11 bg-white rounded-xl border border-[#CCCCCC] px-4 outline-none focus:border-[#B59ECC] text-[15px]" />
+                <input name="weight" type="number" step="0.1" value={formData.weight} onChange={handleChange} className={inputStyle} />
               </div>
 
               <div className="flex flex-col gap-2">
                 <label className="text-[14px] font-bold text-[#1E1E1E]">{t('addPet.age')}</label>
                 <div className="flex gap-2 w-full">
-                  <input name="ageYears" type="number" placeholder={t('addPet.years')} value={formData.ageYears} onChange={handleChange} className="w-1/2 h-11 bg-white rounded-xl border border-[#CCCCCC] px-3 outline-none focus:border-[#B59ECC] text-[15px]" />
-                  <input name="ageMonths" type="number" placeholder={t('addPet.months')} value={formData.ageMonths} onChange={handleChange} className="w-1/2 h-11 bg-white rounded-xl border border-[#CCCCCC] px-3 outline-none focus:border-[#B59ECC] text-[15px]" />
+                  <input name="ageYears" type="number" placeholder={t('addPet.years')} value={formData.ageYears} onChange={handleChange} className={inputStyle} />
+                  <input name="ageMonths" type="number" placeholder={t('addPet.months')} value={formData.ageMonths} onChange={handleChange} className={inputStyle} />
                 </div>
               </div>
 
               <div className="flex flex-col gap-2">
                 <label className="text-[14px] font-bold text-[#1E1E1E]">{t('addPet.breed')}</label>
-                <input name="breed" placeholder={t('addPet.breed_placeholder')} value={formData.breed} onChange={handleChange} className="h-11 bg-white rounded-xl border border-[#CCCCCC] px-4 outline-none focus:border-[#B59ECC] text-[15px]" />
+                <input name="breed" value={formData.breed} onChange={handleChange} className={inputStyle} />
               </div>
             </div>
           </section>
 
-          {/* Care Info Section */}
           <section className="space-y-6">
             <h2 className="text-[20px] font-bold text-[#1E1E1E] border-b border-gray-100 pb-2">{t('addPet.care_section')}</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
               <div className="flex flex-col gap-2">
                 <label className="text-[14px] font-bold text-[#1E1E1E]">{t('addPet.potty_schedule')}</label>
                 <div className="relative">
-                  <select name="pottySchedule" value={formData.pottySchedule} onChange={handleChange} className="w-full h-11 bg-white rounded-xl border border-[#CCCCCC] px-4 outline-none appearance-none focus:border-[#B59ECC] text-[15px]">
+                  <select name="pottySchedule" value={formData.pottySchedule} onChange={handleChange} className={`${inputStyle} appearance-none`}>
                     <option value="Every 2-3 hours">{t('addPet.potty_2_3')}</option>
                     <option value="Every 4-6 hours">{t('addPet.potty_4_6')}</option>
                     <option value="3+ times a day">{t('addPet.potty_3_plus')}</option>
@@ -269,7 +268,7 @@ export const AddPet = () => {
               <div className="flex flex-col gap-2">
                 <label className="text-[14px] font-bold text-[#1E1E1E]">{t('addPet.energy_level')}</label>
                 <div className="relative">
-                  <select name="energyLevel" value={formData.energyLevel} onChange={handleChange} className="w-full h-11 bg-white rounded-xl border border-[#CCCCCC] px-4 outline-none appearance-none focus:border-[#B59ECC] text-[15px]">
+                  <select name="energyLevel" value={formData.energyLevel} onChange={handleChange} className={`${inputStyle} appearance-none`}>
                     <option value="Low">{t('addPet.low')}</option>
                     <option value="Medium">{t('addPet.medium')}</option>
                     <option value="High">{t('addPet.high')}</option>
@@ -278,10 +277,11 @@ export const AddPet = () => {
                 </div>
               </div>
 
+              {/* تم تعديل هذا الجزء ليكون Grid Column كامل ليظهر بنفس عرض الباقي */}
               <div className="flex flex-col gap-2">
                 <label className="text-[14px] font-bold text-[#1E1E1E]">{t('addPet.feeding_schedule')}</label>
                 <div className="relative">
-                  <select name="feedingSchedule" value={formData.feedingSchedule} onChange={handleChange} className="w-full h-11 bg-white rounded-xl border border-[#CCCCCC] px-4 outline-none appearance-none focus:border-[#B59ECC] text-[15px]">
+                  <select name="feedingSchedule" value={formData.feedingSchedule} onChange={handleChange} className={`${inputStyle} appearance-none`}>
                     <option value="Morning & Evening">{t('addPet.morning_evening')}</option>
                     <option value="Once a day">{t('addPet.once_day')}</option>
                     <option value="Custom">{t('addPet.custom')}</option>
@@ -293,7 +293,7 @@ export const AddPet = () => {
               <div className="flex flex-col gap-2">
                 <label className="text-[14px] font-bold text-[#1E1E1E]">{t('addPet.medication')}</label>
                 <div className="relative">
-                  <select name="medication" value={formData.medication} onChange={handleChange} className="w-full h-11 bg-white rounded-xl border border-[#CCCCCC] px-4 outline-none appearance-none focus:border-[#B59ECC] text-[15px]">
+                  <select name="medication" value={formData.medication} onChange={handleChange} className={`${inputStyle} appearance-none`}>
                     <option value="None">{t('addPet.none')}</option>
                     <option value="Once daily">{t('addPet.once_daily')}</option>
                     <option value="Multiple times">{t('addPet.multiple_times')}</option>
@@ -305,32 +305,30 @@ export const AddPet = () => {
 
             <div className="flex flex-col gap-2 mt-4">
               <label className="text-[14px] font-bold text-[#1E1E1E]">{t('addPet.sitter_notes')}</label>
-              <textarea name="sitterNotes" rows="4" placeholder={t('addPet.sitter_notes_placeholder')} value={formData.sitterNotes} onChange={handleChange} className="w-full bg-white rounded-xl border border-[#CCCCCC] p-4 outline-none resize-none focus:border-[#B59ECC] text-[15px]" />
+              <textarea name="sitterNotes" rows="4" value={formData.sitterNotes} onChange={handleChange} className={textAreaStyle} />
             </div>
           </section>
 
-          {/* Health Info Section */}
           <section className="space-y-6">
             <h2 className="text-[20px] font-bold text-[#1E1E1E] border-b border-gray-100 pb-2">{t('addPet.health_section')}</h2>
             <div className="flex flex-col gap-2">
               <label className="text-[14px] font-bold text-[#1E1E1E]">{t('addPet.vet_info')}</label>
-              <textarea name="vetInfo" rows="3" placeholder={t('addPet.vet_info_placeholder')} value={formData.vetInfo} onChange={handleChange} className="w-full bg-white rounded-xl border border-[#CCCCCC] p-4 outline-none resize-none focus:border-[#B59ECC] text-[15px]" />
+              <textarea name="vetInfo" rows="3" value={formData.vetInfo} onChange={handleChange} className={textAreaStyle} />
             </div>
           </section>
 
-          {/* Form Actions */}
           <div className="flex flex-col md:flex-row gap-4 pt-4 w-full">
             <button 
               type="button" 
               onClick={() => navigate(-1)} 
-              className={`flex-1 h-13 bg-[#F0F0F0] text-[#434D4B] rounded-xl text-[15px] font-bold hover:bg-gray-200 transition-all shadow-sm ${isRtl ? 'order-2 md:order-1' : 'order-2'}`}
+              className="flex-1 h-14 bg-[#F0F0F0] text-[#434D4B] rounded-xl text-[15px] font-bold hover:bg-gray-200 transition-all shadow-sm order-2 md:order-1"
             >
               {t('common.cancel')}
             </button>
             <button 
               type="submit" 
               disabled={loading} 
-              className={`flex-1 h-13 bg-[#434D4B] text-white rounded-xl text-[15px] font-bold hover:bg-[#353d3b] transition-all flex items-center justify-center gap-2 shadow-sm disabled:opacity-70 ${isRtl ? 'order-1 md:order-2' : 'order-1'}`}
+              className="flex-1 h-14 bg-[#434D4B] text-white rounded-xl text-[15px] font-bold hover:bg-[#353d3b] transition-all flex items-center justify-center gap-2 shadow-sm disabled:opacity-70 order-1 md:order-2"
             >
               {loading ? <Loader2 className="animate-spin" size={20} /> : (isEditMode ? t('addPet.save_changes') : t('addPet.save_pet'))}
             </button>

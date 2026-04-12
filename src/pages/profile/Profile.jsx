@@ -166,12 +166,12 @@ export default function Profile() {
                 <Loader2 className="animate-spin text-[#8FA7A3]" size={40} />
               </div>
             ) : (pets && pets.length > 0) ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-8">
+              /* التعديل هنا: الـ Gap بقى 4 والـ Columns زادت لـ 4 لتقريب الكروت من بعضها */
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                 {pets.map((pet) => (
                   <PetCard 
                     key={pet.id || pet.petId} 
                     pet={pet} 
-                    // هنا التعديل المهم لربط الأزرار بالـ Edit
                     onEdit={(id) => navigate(`/edit-pet/${id}`)}
                     onDelete={handleDeletePet}
                   />
