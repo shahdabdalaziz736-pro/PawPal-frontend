@@ -49,12 +49,16 @@ const Navbar = () => {
           </div>
         </div>
 
-        {/* القسم الأوسط: Navigation Links - تم التعديل هنا لاستخدام navigate */}
+        {/* القسم الأوسط: Navigation Links - تم التعديل لربط Care بالمسار الصحيح */}
         <nav className="flex items-center justify-center flex-wrap gap-4 md:gap-7 xl:gap-9 w-full xl:w-2/4 order-3 xl:order-none">
           {navLinks.map((item) => (
             <button 
               key={item} 
-              onClick={() => navigate(item === 'home' ? '/' : `/${item}`)} 
+              onClick={() => {
+                if (item === 'home') navigate('/');
+                else if (item === 'care') navigate('/care'); // توجيه مباشر لصفحة الكير
+                else navigate(`/${item}`);
+              }} 
               className="text-[16px] md:text-[19px] xl:text-[21px] text-[#363636] hover:text-[#78a19b] font-bold transition-all hover:scale-110 whitespace-nowrap px-1 bg-transparent border-none cursor-pointer"
             >
               {t(`nav.${item}`)}

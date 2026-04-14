@@ -3,6 +3,7 @@ import * as API from "./api";
 // جلب رابط الباك إند الأساسي من الـ env (مثلاً http://localhost:8092)
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
 
+
 // --- Auth Services ---
 
 export const signup = async (data) => {
@@ -67,6 +68,7 @@ export const resetPassword = async (resetData) => {
 /**
  * جلب بيانات البروفايل
  */
+
 export const fetchProfile = async () => {
   try {
     const response = await API.getProfile();
@@ -142,5 +144,53 @@ export const removeImage = async () => {
     // لو الباك إند بعت null والـ axios رمى error، إحنا بنعتبرها نجاح لأننا عارفين الباك إند مسح فعلاً
     console.warn("Handled empty response from server");
     return { message: "Success" }; 
+  }
+};
+
+
+
+
+
+
+
+
+export const fetchCareProviders = async (filters = {}) => {
+  try {
+    let response;
+    
+    // بناءً على CareProviderServiceImpl: الباك بيفهم search, sort, freeSearch
+    if (filters.query) {
+      // البحث الحر (الخانة اللي فوق في الفيجما)
+      response = await API.freeSearchCareProviders(filters.query);
+    } else if (filters.sortBy) {
+      // الترتيب (Top Rated / Experience)
+      response = await API.sortCareProviders(filters.sortBy);
+    } else if (filters.petType || filters.serviceName || filters.about) {
+      // الفلترة الجانبية (السايد بار)
+      const params = {
+        title: filters.petType || null,
+        serviceName: filters.serviceName || null,
+        about: filters.about || null
+      };
+      response = await API.searchCareProviders(params);
+    } else {
+      // العرض العادي
+      response = await API.getAllCareProviders();
+    }
+
+    const providers = response.data.data || response.data || [];
+    
+    return providers.map(p => ({
+      ...p,
+      // تأكدنا إن الصورة تظهر بناءً على الـ Static Resource Config
+      profileImageUrl: p.profileImage 
+        ? (p.profileImage.startsWith('http') ? p.profileImage : `${API_BASE_URL}/pawpal-uploads/${p.profileImage}`)
+        : null,
+      fullName: p.name || "Care Provider",
+      id: p.id
+    }));
+  } catch (error) {
+    console.error("Fetch Providers Error:", error);
+    return [];
   }
 };

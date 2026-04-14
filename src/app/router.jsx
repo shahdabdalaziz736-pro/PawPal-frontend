@@ -12,6 +12,7 @@ import OAuthSuccess from "../pages/auth/OAuthSuccess";
 import Profile from "../pages/profile/Profile";
 import EditProfile from "../pages/profile/EditProfile"; 
 import { AddPet } from "../pages/profile/AddPet"; 
+import { Care } from "../pages/auth/Care"; // استيراد صفحة الكير الجديدة
 
 /**
  * مكون لحماية المسارات الخاصة (Route Guard)
@@ -24,6 +25,7 @@ const PrivateRoute = ({ children }) => {
 export default function Router() {
   return (
     <BrowserRouter>
+    
       <Routes>
         {/* المسارات العامة (Public Routes) */}
         {/* الصفحة الرئيسية (Landing Page) */}
@@ -35,9 +37,15 @@ export default function Router() {
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/oauth-success" element={<OAuthSuccess />} />
 
+        {/* مسار صفحة الكير (أضفناه كمسار عام لسهولة التصفح) */}
+        <Route path="/care" element={<Care />} />
+
+        {/* مسار عرض بروفايل معين (لربطه مع الـ PetCard) */}
+        <Route path="/profile/:id" element={<Profile />} />
+
         {/* المسارات المحمية (Protected Routes) */}
         
-        {/* صفحة البروفايل الرئيسية */}
+        {/* صفحة البروفايل الشخصية لليوزر المسجل */}
         <Route
           path="/profile"
           element={
@@ -76,7 +84,7 @@ export default function Router() {
           }
         />
 
-        {/* مسار الـ Home الفعلي بعد تسجيل الدخول (لو حابة تفرقي بينه وبين الـ Landing) */}
+        {/* مسار الـ Home الفعلي بعد تسجيل الدخول */}
         <Route
           path="/home"
           element={
@@ -97,9 +105,11 @@ export default function Router() {
             </PrivateRoute>
           }
         />
+      
 
         {/* Fallback: أي مسار غير معروف يرجع للـ Landing */}
         <Route path="*" element={<Navigate to="/" replace />} />
+        
       </Routes>
     </BrowserRouter>
   );

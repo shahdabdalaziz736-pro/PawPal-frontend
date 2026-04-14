@@ -10,18 +10,16 @@ const API = axios.create({
   },
 });
 
-// Interceptor
+// Interceptor (كما هو بدون تغيير)
 API.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("accessToken"); 
     if (token) {
       config.headers.Authorization = `Bearer ${token.trim()}`;
     }
-    
     if (config.data instanceof FormData) {
       delete config.headers["Content-Type"];
     }
-
     return config;
   },
   (error) => Promise.reject(error)
@@ -31,13 +29,13 @@ API.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response?.status === 401) {
-       // logic للتوكن المنتهي
+        // logic للتوكن المنتهي
     }
     return Promise.reject(error);
   }
 );
 
-// --- Auth ---
+// --- Auth (بدون تغيير) ---
 export const signUp = (data) => API.post("/auth/signup", data);
 export const login = (data) => API.post("/auth/login", data);
 export const verifyOtp = (data) => API.post("/auth/verify-otp", data);
@@ -45,14 +43,13 @@ export const resendOtp = (email) => API.post("/auth/resend-otp", { email });
 export const initiateForgotPassword = (email) => API.post("/auth/forgot-password", null, { params: { email } });
 export const resetPassword = (data) => API.post("/auth/reset-password", data);
 
-// --- User Profile ---
+// --- User Profile (بدون تغيير) ---
 export const getProfile = () => API.get("/users/profile");
 export const updateProfile = (profileData) => API.put("/users/editprofile", profileData);
 export const uploadProfileImage = (formData) => API.post("/users/upload-image", formData);
-// ✅ إضافة الميثود المفقودة هنا
 export const deleteProfileImage = () => API.delete("/users/delete-image");
 
-// --- Pet Endpoints ---
+// --- Pet Endpoints (بدون تغيير) ---
 export const addPet = (petData) => API.post("/pets/add", petData);
 export const updatePet = (petId, petData) => API.put(`/pets/${petId}`, petData);
 export const uploadPetImage = (petId, formData) => API.post(`/pets/upload-image/${petId}`, formData);
@@ -60,5 +57,28 @@ export const getUserPets = () => API.get("/pets");
 export const getPetById = (petId) => API.get(`/pets/${petId}`);
 export const deletePet = (petId) => API.delete(`/pets/${petId}`);
 export const deletePetImage = (petId) => API.delete(`/pets/${petId}/pet-image`);
+
+
+// --- Care Providers (تعديل الربط لضمان عدم التكرار) ---
+
+// جلب الكل
+export const getAllCareProviders = () => API.get("/care-providers"); 
+
+// جلب بروفايل واحد
+export const getCareProviderById = (id) => API.get(`/care-providers/${id}`);
+
+// السيرش بالفلاتر (Pet, Services, Skills)
+export const searchCareProviders = (params) => API.get("/care-providers/search", { params }); 
+
+// السورت (Top Rated, Experience)
+// ... باقي الكود فوق زي ما هو
+
+// التعديل هنا: نأكد إن الـ sortBy مبعوت كـ query parameter صح
+export const sortCareProviders = (sortBy) => API.get(`/care-providers/sort?sortBy=${sortBy}`);
+
+// ... باقي الكود تحت زي ما هو
+// السيرش الحر بالاسم
+export const freeSearchCareProviders = (query) => API.get("/care-providers/free-search", { params: { query } });
+
 
 export default API;
