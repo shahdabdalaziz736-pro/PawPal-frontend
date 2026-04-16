@@ -152,43 +152,51 @@ export const removeImage = async () => {
 
 
 
-
-
 export const fetchCareProviders = async (filters = {}) => {
   try {
     let response;
     
-    // بناءً على CareProviderServiceImpl: الباك بيفهم search, sort, freeSearch
+    // 1. البحث الحر (الخانة اللي فوق) - مفيش تغيير في المنطق
     if (filters.query) {
-      // البحث الحر (الخانة اللي فوق في الفيجما)
       response = await API.freeSearchCareProviders(filters.query);
-    } else if (filters.sortBy) {
-      // الترتيب (Top Rated / Experience)
+    } 
+    
+    // 2. الترتيب (Sort) - مفيش تغيير في المنطق
+    else if (filters.sortBy) {
       response = await API.sortCareProviders(filters.sortBy);
-    } else if (filters.petType || filters.serviceName || filters.about) {
-      // الفلترة الجانبية (السايد بار)
+    } 
+    
+    // 3. البحث بالخدمة فقط (التعديل المهم هنا)
+    // صاحبتك عملت لها Endpoint مستقل: /search/service
+    else if (filters.serviceName) {
+      response = await API.searchByService(filters.serviceName);
+    } 
+    
+    // 4. الفلترة بالنوع (title) أو المهارات (about)
+    else if (filters.petType || filters.about) {
       const params = {
         title: filters.petType || null,
-        serviceName: filters.serviceName || null,
         about: filters.about || null
       };
       response = await API.searchCareProviders(params);
-    } else {
-      // العرض العادي
+    } 
+    
+    // 5. العرض العادي لو مفيش أي فلاتر
+    else {
       response = await API.getAllCareProviders();
     }
 
-    const providers = response.data.data || response.data || [];
+    // معالجة البيانات (Data Mapping)
+    const data = response.data.data || response.data || [];
     
-    return providers.map(p => ({
+    return data.map(p => ({
       ...p,
-      // تأكدنا إن الصورة تظهر بناءً على الـ Static Resource Config
-      profileImageUrl: p.profileImage 
-        ? (p.profileImage.startsWith('http') ? p.profileImage : `${API_BASE_URL}/pawpal-uploads/${p.profileImage}`)
-        : null,
+      // تأكدي إن المابينج بياخد الـ field الصح من الـ Entity
+      profileImageUrl: p.profileImageUrl || p.profileImage || null, 
       fullName: p.name || "Care Provider",
       id: p.id
     }));
+
   } catch (error) {
     console.error("Fetch Providers Error:", error);
     return [];

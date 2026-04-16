@@ -22,18 +22,14 @@ export default function Profile() {
   const isAr = i18n.language === "ar";
   const navigate = useNavigate();
 
-  // سحب بيانات اليوزر من الـ Context
   const { user: userData, loadingUser: loading } = useContext(AuthContext);
   
-  // State محلية لتخزين الحيوانات
   const [pets, setPets] = useState([]);
   const [loadingPets, setLoadingPets] = useState(false);
 
-  // جلب الحيوانات من الباك إيند
   useEffect(() => {
     const fetchPets = async () => {
       if (!userData) return;
-
       try {
         setLoadingPets(true);
         const response = await getUserPets();
@@ -44,16 +40,13 @@ export default function Profile() {
         setLoadingPets(false);
       }
     };
-
     fetchPets();
   }, [userData]); 
 
-  // دالة المسح
   const handleDeletePet = async (petId) => {
     if (window.confirm(t('profile.confirm_delete', 'Are you sure you want to delete this pet?'))) {
       try {
         await deletePet(petId);
-        // تحديث القائمة محلياً
         setPets(prevPets => prevPets.filter(pet => (pet.id || pet.petId) !== petId));
       } catch (error) {
         console.error("Delete error:", error);
@@ -80,7 +73,8 @@ export default function Profile() {
   return (
     <div className={`flex flex-col min-h-screen bg-white overflow-x-hidden ${isAr ? 'font-Cairo' : 'font-Poppins'}`} dir={isAr ? "rtl" : "ltr"}>
       
-      <main className="flex-grow py-16 px-6">
+      {/* التعديل هنا: جعلنا الـ main يأخذ 100vh كحد أدنى لضمان نزول الفوتر بعدها */}
+      <main className="flex-grow min-h-[100vh] py-16 px-6">
         <div className="max-w-[1350px] mx-auto flex flex-col lg:flex-row gap-10 items-start justify-center">
           
           {/* كارت المعلومات الشخصية */}
@@ -166,7 +160,6 @@ export default function Profile() {
                 <Loader2 className="animate-spin text-[#8FA7A3]" size={40} />
               </div>
             ) : (pets && pets.length > 0) ? (
-              /* التعديل هنا: الـ Gap بقى 4 والـ Columns زادت لـ 4 لتقريب الكروت من بعضها */
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                 {pets.map((pet) => (
                   <PetCard 

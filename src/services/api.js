@@ -59,26 +59,25 @@ export const deletePet = (petId) => API.delete(`/pets/${petId}`);
 export const deletePetImage = (petId) => API.delete(`/pets/${petId}/pet-image`);
 
 
-// --- Care Providers (تعديل الربط لضمان عدم التكرار) ---
-
-// جلب الكل
+// --- Care Providers 
+// 1. جلب الكل
 export const getAllCareProviders = () => API.get("/care-providers"); 
 
-// جلب بروفايل واحد
+// 2. جلب بروفايل واحد
 export const getCareProviderById = (id) => API.get(`/care-providers/${id}`);
 
-// السيرش بالفلاتر (Pet, Services, Skills)
+// 3. السيرش بالفلاتر (Pet النوع، والـ Skills المهارات)
+// ملاحظة: الباك إند دلوقتي بياخد title و about هنا بس
 export const searchCareProviders = (params) => API.get("/care-providers/search", { params }); 
 
-// السورت (Top Rated, Experience)
-// ... باقي الكود فوق زي ما هو
+// 4. السيرش بالخدمة فقط (الرابط الجديد اللي صاحبتك ضافته)
+export const searchByService = (serviceName) => 
+  API.get("/care-providers/search/service", { params: { serviceName } });
 
-// التعديل هنا: نأكد إن الـ sortBy مبعوت كـ query parameter صح
-export const sortCareProviders = (sortBy) => API.get(`/care-providers/sort?sortBy=${sortBy}`);
+// 5. السورت (Top Rated, Experience)
+export const sortCareProviders = (sortBy) => API.get("/care-providers/sort", { params: { sortBy } });
 
-// ... باقي الكود تحت زي ما هو
-// السيرش الحر بالاسم
+// 6. السيرش الحر (الاسم، الوصف، الخ)
 export const freeSearchCareProviders = (query) => API.get("/care-providers/free-search", { params: { query } });
-
 
 export default API;

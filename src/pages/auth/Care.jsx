@@ -2,16 +2,17 @@ import { useState, useEffect, useCallback } from "react";
 import { 
   searchCareProviders, 
   sortCareProviders, 
-  freeSearchCareProviders 
+  freeSearchCareProviders,
+  searchByService 
 } from "../../services/api"; 
 import SitterCard from "../../components/sections/SitterCard";
+import Footer from "../../components/layout/Footer";
 import { Search, ChevronDown, ChevronUp, Loader2 } from "lucide-react";
 
 export const Care = () => {
   const [sitters, setSitters] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // States الفلاتر والسيرش
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedPet, setSelectedPet] = useState([]);
   const [selectedServices, setSelectedServices] = useState([]);
@@ -22,6 +23,7 @@ export const Care = () => {
     try {
       setLoading(true);
       let response;
+      let data = [];
 
       if (searchTerm.trim() !== "") {
         response = await freeSearchCareProviders(searchTerm.trim());
@@ -29,18 +31,36 @@ export const Care = () => {
       else if (sortOption !== "") {
         response = await sortCareProviders(sortOption);
       } 
+      else if (selectedServices.length > 0) {
+        response = await searchByService(selectedServices[0]);
+      }
       else {
-        // تعديل params لضمان إرسال القيم المحددة فقط وتجنب الـ 500 Error
         const params = {};
         if (selectedPet.length > 0) params.title = selectedPet[0];
-        if (selectedServices.length > 0) params.serviceName = selectedServices[0];
         if (selectedSkills.length > 0) params.about = selectedSkills[0];
-        
         response = await searchCareProviders(params);
       }
 
-      const data = response?.data?.data || response?.data || [];
-      setSitters(Array.isArray(data) ? data : []);
+      data = response?.data?.data || response?.data || [];
+      let finalData = Array.isArray(data) ? [...data] : [];
+
+      if (searchTerm.trim() === "" && (selectedPet.length > 0 || selectedSkills.length > 0)) {
+          finalData = finalData.filter(item => {
+            const matchPet = selectedPet.length === 0 || 
+              (item.title && item.title.toLowerCase().includes(selectedPet[0].toLowerCase()));
+            const matchSkill = selectedSkills.length === 0 || 
+              (item.about && item.about.toLowerCase().includes(selectedSkills[0].toLowerCase()));
+            return matchPet && matchSkill;
+          });
+      }
+
+      if (sortOption === "rating") {
+        finalData.sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
+      } else if (sortOption === "experience") {
+        finalData.sort((a, b) => (Number(b.years_of_experience) || 0) - (Number(a.years_of_experience) || 0));
+      }
+
+      setSitters(finalData);
 
     } catch (error) {
       console.error("Fetch Data Error:", error);
@@ -57,130 +77,136 @@ export const Care = () => {
     return () => clearTimeout(delayDebounceFn);
   }, [loadData]);
 
-  const toggleFilter = (value, currentArray, setFn) => {
+  const toggleFilter = (value, setFn) => {
     if (searchTerm) setSearchTerm("");
     if (sortOption) setSortOption(""); 
-    setFn(prev => prev.includes(value) ? [] : [value]);
+    setFn(prev => (prev.includes(value) ? [] : [value]));
   };
 
   return (
-    <div className="min-h-screen bg-white pb-20 px-4 md:px-8 lg:px-10 font-sans">
-      <div className="flex flex-col md:flex-row gap-6 pt-10">
-        
-        {/* Sidebar Filters */}
-        <aside className="w-full md:w-[260px] flex flex-col gap-4">
-          <FilterSection title="Pet">
-            {["Dog", "Cat"].map(item => (
-              <label key={item} className="flex items-center gap-3 cursor-pointer group">
+    <div className="flex flex-col min-h-screen bg-white font-sans overflow-x-hidden">
+      <div className="w-full px-4 md:px-8 min-h-[100vh] flex flex-col">
+        <div className="flex flex-col md:flex-row gap-6 pt-10 items-start">
+          
+          <aside className="w-full md:w-[280px] shrink-0 md:sticky md:top-10 h-fit">
+            <div className="bg-[#FCFAFA] rounded-[24px] border border-gray-100 shadow-sm p-5 flex flex-col">
+              
+              {/* تم تغيير isOpenDefault إلى false هنا */}
+              <FilterGroup title="Pet" isOpenDefault={false}>
+                {["Dog", "Cat"].map(item => (
+                  <label key={item} className="flex items-center gap-3 cursor-pointer py-1.5">
+                    <input 
+                      type="checkbox" 
+                      checked={selectedPet.includes(item)}
+                      onChange={() => toggleFilter(item, setSelectedPet)}
+                      className="w-5 h-5 accent-[#434D4B] rounded border-gray-300" 
+                    />
+                    <span className="text-[#363636] text-[14px] font-medium">{item}</span>
+                  </label>
+                ))}
+              </FilterGroup>
+
+              <hr className="border-gray-100 my-1" />
+
+              {/* تم تغيير isOpenDefault إلى false هنا */}
+              <FilterGroup title="Services" isOpenDefault={false}>
+                <div className="flex flex-col gap-1">
+                  {["Pet Sitting", "Pet Grooming", "Pet Boarding", "Pet Taxi", "Pet Training", "Dog Walking", "Daycare"].map(item => (
+                    <label key={item} className="flex items-center gap-3 cursor-pointer py-1.5">
+                      <input 
+                        type="checkbox" 
+                        checked={selectedServices.includes(item)}
+                        onChange={() => toggleFilter(item, setSelectedServices)}
+                        className="w-5 h-5 accent-[#434D4B] rounded border-gray-100" 
+                      />
+                      <span className="text-[#363636] text-[14px] font-medium">{item}</span>
+                    </label>
+                  ))}
+                </div>
+              </FilterGroup>
+
+              <hr className="border-gray-100 my-1" />
+
+              {/* تم تغيير isOpenDefault إلى false هنا */}
+              <FilterGroup title="Special Skills" isOpenDefault={false}>
+                {["Dealing With Medical Condition", "Giving Medications"].map(item => (
+                  <label key={item} className="flex items-center gap-3 cursor-pointer py-1.5">
+                    <input 
+                      type="checkbox" 
+                      checked={selectedSkills.includes(item)}
+                      onChange={() => toggleFilter(item, setSelectedSkills)}
+                      className="w-5 h-5 accent-[#434D4B] rounded border-gray-300" 
+                    />
+                    <span className="text-[#363636] text-[14px] font-medium">{item}</span>
+                  </label>
+                ))}
+              </FilterGroup>
+
+            </div>
+          </aside>
+
+          <main className="flex-1 w-full pb-10">
+            <div className="flex flex-col sm:flex-row gap-3 mb-6">
+              <div className="relative w-full sm:w-[68%]">
+                <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
                 <input 
-                  type="checkbox" 
-                  checked={selectedPet.includes(item)}
-                  onChange={() => toggleFilter(item, selectedPet, setSelectedPet)}
-                  className="w-4 h-4 accent-[#434D4B] rounded border-gray-300 cursor-pointer" 
+                  type="text"
+                  placeholder="Search"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="w-full h-[52px] pl-12 pr-6 rounded-full border border-gray-100 outline-none focus:ring-1 focus:ring-[#434D4B]/20 text-[15px]"
                 />
-                <span className="text-[#434D4B] text-sm font-medium group-hover:text-black">{item}</span>
-              </label>
-            ))}
-          </FilterSection>
+              </div>
 
-          <FilterSection title="Services">
-            {[
-              "Pet Sitting", "Pet Grooming", "Pet Boarding", 
-              "Pet Taxi", "Pet Training", "Dog Walking", "Daycare"
-            ].map(item => (
-              <label key={item} className="flex items-center gap-3 cursor-pointer group">
-                <input 
-                  type="checkbox" 
-                  checked={selectedServices.includes(item)}
-                  onChange={() => toggleFilter(item, selectedServices, setSelectedServices)}
-                  className="w-4 h-4 accent-[#434D4B] rounded border-gray-300 cursor-pointer" 
-                />
-                <span className="text-[#434D4B] text-sm font-medium group-hover:text-black">{item}</span>
-              </label>
-            ))}
-          </FilterSection>
-
-          <FilterSection title="Special Skills">
-            {["Dealing With Medical Condition", "Giving Medications"].map(item => (
-              <label key={item} className="flex items-center gap-3 cursor-pointer group">
-                <input 
-                  type="checkbox" 
-                  checked={selectedSkills.includes(item)}
-                  onChange={() => toggleFilter(item, selectedSkills, setSelectedSkills)}
-                  className="w-4 h-4 accent-[#434D4B] rounded border-gray-300 cursor-pointer" 
-                />
-                <span className="text-[#434D4B] text-sm font-medium group-hover:text-black">{item}</span>
-              </label>
-            ))}
-          </FilterSection>
-        </aside>
-
-        {/* Main Content Area */}
-        <main className="flex-1">
-          {/* Search & Sort Bar */}
-          <div className="flex flex-col sm:flex-row gap-4 mb-8">
-            <div className="relative flex-1">
-              <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
-              <input 
-                type="text"
-                placeholder="Search by name..."
-                value={searchTerm}
-                onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full h-12 pl-12 pr-4 rounded-2xl border border-gray-100 outline-none focus:ring-2 focus:ring-[#434D4B]/20 shadow-sm"
-              />
+              <div className="relative w-full sm:w-[32%]">
+                <select 
+                  value={sortOption}
+                  className="w-full h-[52px] px-6 rounded-full border border-gray-100 outline-none text-[#363636] bg-white cursor-pointer font-bold text-[14px] appearance-none"
+                  onChange={(e) => {
+                      setSearchTerm(""); 
+                      setSortOption(e.target.value);
+                  }}
+                >
+                  <option value="">Sort by</option>
+                  <option value="rating">Top Rated</option>
+                  <option value="experience">Experience</option>
+                </select>
+                <ChevronDown className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-400" size={16} />
+              </div>
             </div>
 
-            <select 
-              value={sortOption}
-              className="h-12 px-4 rounded-2xl border border-gray-100 outline-none text-[#434D4B] bg-[#FCFAFA] cursor-pointer font-bold text-sm"
-              onChange={(e) => {
-                setSearchTerm(""); 
-                setSortOption(e.target.value);
-              }}
-            >
-              <option value="">Sort by</option>
-              <option value="rating">Top Rated</option>
-              <option value="experience">Experience</option>
-            </select>
-          </div>
-
-          {/* Results Area - تعديل الـ gap والـ grid لتقريب الكروت */}
-          {loading ? (
-            <div className="flex justify-center py-20">
-              <Loader2 className="animate-spin text-[#434D4B]" size={40} />
-            </div>
-          ) : sitters.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 justify-start">
-              {sitters.map((sitter) => (
-                <SitterCard 
-                  key={sitter.id || Math.random()} 
-                  sitter={sitter} 
-                />
-              ))}
-            </div>
-          ) : (
-            <div className="text-center py-20 text-gray-500 bg-[#FCFAFA] rounded-[32px] border border-dashed border-gray-200">
-              No care providers found matching your criteria.
-            </div>
-          )}
-        </main>
+            {loading ? (
+              <div className="flex justify-center py-20">
+                <Loader2 className="animate-spin text-[#434D4B]" size={36} />
+              </div>
+            ) : sitters.length > 0 ? (
+              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6 w-full items-stretch">
+                {sitters.map((sitter) => (
+                  <SitterCard key={sitter.id || Math.random()} sitter={sitter} />
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-20 text-gray-400 bg-[#FCFAFA] rounded-[24px] border border-dashed text-sm">
+                No care providers found matching these criteria.
+              </div>
+            )}
+          </main>
+        </div>
       </div>
+      <Footer />
     </div>
   );
 };
 
-const FilterSection = ({ title, children }) => {
-  const [isOpen, setIsOpen] = useState(true);
+const FilterGroup = ({ title, children, isOpenDefault = false }) => {
+  const [isOpen, setIsOpen] = useState(isOpenDefault);
   return (
-    <div className="bg-[#FCFAFA] rounded-[24px] p-5 border border-gray-50 shadow-sm transition-all hover:shadow-md">
-      <div 
-        className="flex justify-between items-center mb-3 cursor-pointer select-none" 
-        onClick={() => setIsOpen(!isOpen)}
-      >
-        <span className="text-[16px] font-extrabold text-[#363636]">{title}</span>
-        {isOpen ? <ChevronUp size={18} className="text-[#434D4B]" /> : <ChevronDown size={18} className="text-[#434D4B]" />}
+    <div className="flex flex-col">
+      <div className="flex justify-between items-center py-2.5 cursor-pointer select-none" onClick={() => setIsOpen(!isOpen)}>
+        <span className="text-[15px] font-bold text-[#363636]">{title}</span>
+        {isOpen ? <ChevronUp size={16} className="text-[#434D4B]" /> : <ChevronDown size={16} className="text-gray-400" />}
       </div>
-      {isOpen && <div className="flex flex-col gap-2">{children}</div>}
+      {isOpen && <div className="flex flex-col pb-3 animate-in fade-in duration-300">{children}</div>}
     </div>
   );
 };
