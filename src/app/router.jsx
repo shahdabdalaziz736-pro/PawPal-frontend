@@ -12,11 +12,9 @@ import OAuthSuccess from "../pages/auth/OAuthSuccess";
 import Profile from "../pages/profile/Profile";
 import EditProfile from "../pages/profile/EditProfile"; 
 import { AddPet } from "../pages/profile/AddPet"; 
-import { Care } from "../pages/auth/Care"; // استيراد صفحة الكير الجديدة
+import { Care } from "../pages/auth/Care"; 
+import CareProfile from "../pages/careProfile/CareProfile"; 
 
-/**
- * مكون لحماية المسارات الخاصة (Route Guard)
- */
 const PrivateRoute = ({ children }) => {
   const { accessToken } = useContext(AuthContext);
   return accessToken ? children : <Navigate replace to="/signin" />;
@@ -25,27 +23,35 @@ const PrivateRoute = ({ children }) => {
 export default function Router() {
   return (
     <BrowserRouter>
-    
       <Routes>
-        {/* المسارات العامة (Public Routes) */}
-        {/* الصفحة الرئيسية (Landing Page) */}
+        {/* المسارات العامة */}
         <Route path="/" element={<LandingPage />} />
-        
         <Route path="/signin" element={<SignIn />} />
         <Route path="/signup" element={<SignUp />} />
         <Route path="/verify-otp" element={<VerifyOtp />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/oauth-success" element={<OAuthSuccess />} />
 
-        {/* مسار صفحة الكير (أضفناه كمسار عام لسهولة التصفح) */}
-        <Route path="/care" element={<Care />} />
+        {/* المسارات المحمية */}
+        <Route 
+          path="/care" 
+          element={
+            <PrivateRoute>
+              <Care />
+            </PrivateRoute>
+          } 
+        />
 
-        {/* مسار عرض بروفايل معين (لربطه مع الـ PetCard) */}
-        <Route path="/profile/:id" element={<Profile />} />
+        {/* الكود بتاعك بيبعت /care-profile/1 فعدلنا المسار هنا عشان يستقبله صح */}
+        <Route 
+          path="/care-profile/:id" 
+          element={
+            <PrivateRoute>
+              <CareProfile />
+            </PrivateRoute>
+          } 
+        />
 
-        {/* المسارات المحمية (Protected Routes) */}
-        
-        {/* صفحة البروفايل الشخصية لليوزر المسجل */}
         <Route
           path="/profile"
           element={
@@ -55,61 +61,22 @@ export default function Router() {
           }
         />
 
-        <Route
-          path="/edit-profile"
+        <Route 
+          path="/profile/:id" 
           element={
             <PrivateRoute>
-              <EditProfile />
+              <Profile />
             </PrivateRoute>
-          }
+          } 
         />
 
-        {/* مسار إضافة حيوان أليف جديد */}
-        <Route
-          path="/add-pet"
-          element={
-            <PrivateRoute>
-              <AddPet />
-            </PrivateRoute>
-          }
-        />
+        <Route path="/edit-profile" element={<PrivateRoute><EditProfile /></PrivateRoute>} />
+        <Route path="/add-pet" element={<PrivateRoute><AddPet /></PrivateRoute>} />
+        <Route path="/edit-pet/:id" element={<PrivateRoute><AddPet /></PrivateRoute>} />
+        <Route path="/home" element={<PrivateRoute><LandingPage /></PrivateRoute>} />
 
-        {/* مسار تعديل حيوان أليف موجود */}
-        <Route
-          path="/edit-pet/:id"
-          element={
-            <PrivateRoute>
-              <AddPet />
-            </PrivateRoute>
-          }
-        />
-
-        {/* مسار الـ Home الفعلي بعد تسجيل الدخول */}
-        <Route
-          path="/home"
-          element={
-            <PrivateRoute>
-               {/* هنا ممكن تحطي LandingPage لو هي نفسها الصفحة الرئيسية بعد الدخول */}
-              <LandingPage /> 
-            </PrivateRoute>
-          }
-        />
-
-        <Route
-          path="/admin-dashboard"
-          element={
-            <PrivateRoute>
-              <div className="p-10 text-red-600 text-2xl font-bold">
-                Admin Dashboard - Restricted Access
-              </div>
-            </PrivateRoute>
-          }
-        />
-      
-
-        {/* Fallback: أي مسار غير معروف يرجع للـ Landing */}
+        {/* الـ Fallback مهم يفضل موجود بس بعد ما صلحنا المسار فوق */}
         <Route path="*" element={<Navigate to="/" replace />} />
-        
       </Routes>
     </BrowserRouter>
   );

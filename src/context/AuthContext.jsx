@@ -1,5 +1,6 @@
 import { createContext, useState, useEffect, useCallback } from "react";
-import { fetchProfile } from "../services/authService"; 
+// التعديل 1: استيراد getProfile من ملف api الموحد اللي ظبطناه
+import { getProfile } from "../services/api"; 
 
 export const AuthContext = createContext();
 
@@ -9,35 +10,40 @@ export const AuthProvider = ({ children }) => {
   const [role, setRole] = useState(localStorage.getItem("role") || null);
   const [isInitialLoad, setIsInitialLoad] = useState(true);
 
-  /**
-   * استخدمنا useCallback عشان نمنع الـ Function إنها تتكريت من جديد كل شوية
-   * وده بيساعد جداً في منع الـ Infinite Loops في الـ useEffects اللي بتستخدمها
-   */
+  // التعديل 2: دالة الخروج بتمسح بيانات الدخول بس وتحافظ على إعدادات اللغة (lang)
+  const logout = useCallback(() => {
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
+    localStorage.removeItem("role");
+    
+    setAccessToken(null);
+    setRole(null);
+    setUser(null);
+    window.location.href = "/";
+  }, []);
+
   const refreshUserData = useCallback(async () => {
     const token = localStorage.getItem("accessToken");
     if (token) {
       try {
-        const data = await fetchProfile(); 
-        setUser(data);
+        // التعديل 3: استخدام الـ API الموحد والوصول للـ data
+        const response = await getProfile(); 
+        setUser(response.data); 
       } catch (err) {
         console.error("Failed to refresh user data:", err);
-        // لو التوكن باظ أو انتهى، يفضل نمسحه عشان الـ Loop يوقف
+        // التعديل 4: تفعيل الخروج الإجباري لو التوكن انتهى (بعد 24 ساعة زي الباك آند)
         if (err.response?.status === 401) {
-           // logout(); // اختياري حسب رغبتك في التعامل مع انتهاء الجلسة
+           logout(); 
         }
       }
     }
     setIsInitialLoad(false);
-  }, []);
+  }, [logout]);
 
-  /**
-   * تحديث بيانات اليوزر محلياً (زي صورة البروفايل)
-   */
   const updateUserLocally = (newData) => {
     setUser((prev) => (prev ? { ...prev, ...newData } : newData));
   };
 
-  // التحميل الأول لبيانات اليوزر
   useEffect(() => {
     if (accessToken) {
       refreshUserData();
@@ -49,17 +55,15 @@ export const AuthProvider = ({ children }) => {
   const saveAuth = ({ accessToken, refreshToken, role }) => {
     localStorage.setItem("accessToken", accessToken);
     if (refreshToken) localStorage.setItem("refreshToken", refreshToken);
-    if (role) localStorage.setItem("role", role);
+    
+    if (role) {
+      // التعديل 5: ضمان إن الـ Role دايماً متطابق مع الـ Spring Security (بيبدأ بـ ROLE_)
+      const formattedRole = role.startsWith("ROLE_") ? role : `ROLE_${role}`;
+      localStorage.setItem("role", formattedRole);
+      setRole(formattedRole);
+    }
+    
     setAccessToken(accessToken);
-    setRole(role);
-  };
-
-  const logout = () => {
-    localStorage.clear();
-    setAccessToken(null);
-    setRole(null);
-    setUser(null);
-    window.location.href = "/";
   };
 
   return (
@@ -73,7 +77,7 @@ export const AuthProvider = ({ children }) => {
         refreshUserData, 
         updateUserLocally, 
         isAuthenticated: !!accessToken,
-        isInitialLoad // ضفت ده عشان تقدري تمنعي الـ Profile من الرندر قبل ما الداتا تجهز
+        isInitialLoad 
       }}
     >
       {children}

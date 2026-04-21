@@ -2,6 +2,7 @@ import axios from "axios";
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8092";
 
+
 const API = axios.create({
   baseURL: API_BASE_URL, 
   timeout: 15000,
@@ -10,6 +11,7 @@ const API = axios.create({
   },
 });
 
+// export const getCareProviderById = (id) => API.get(`/care-providers/${id}`);
 // Interceptor (كما هو بدون تغيير)
 API.interceptors.request.use(
   (config) => {
@@ -35,6 +37,7 @@ API.interceptors.response.use(
   }
 );
 
+
 // --- Auth (بدون تغيير) ---
 export const signUp = (data) => API.post("/auth/signup", data);
 export const login = (data) => API.post("/auth/login", data);
@@ -59,25 +62,68 @@ export const deletePet = (petId) => API.delete(`/pets/${petId}`);
 export const deletePetImage = (petId) => API.delete(`/pets/${petId}/pet-image`);
 
 
-// --- Care Providers 
+
+
+// --- Care Providers  من هنا يا جات جي بي تي  اللي هتعدل فيه لو محتاج تعديل
+
+export const getCleanId = (id) => {
+    if (!id) return null;
+    if (typeof id === 'object') return id.id || id.providerId || id.userId;
+    const stringId = id.toString();
+    return stringId.includes(':') ? stringId.split(':')[0] : stringId;
+};
+
 // 1. جلب الكل
 export const getAllCareProviders = () => API.get("/care-providers"); 
-
-// 2. جلب بروفايل واحد
-export const getCareProviderById = (id) => API.get(`/care-providers/${id}`);
-
-// 3. السيرش بالفلاتر (Pet النوع، والـ Skills المهارات)
-// ملاحظة: الباك إند دلوقتي بياخد title و about هنا بس
+//export const getCareProviderById = (id) => API.get(`/care-providers/${id}`);
 export const searchCareProviders = (params) => API.get("/care-providers/search", { params }); 
-
-// 4. السيرش بالخدمة فقط (الرابط الجديد اللي صاحبتك ضافته)
 export const searchByService = (serviceName) => 
   API.get("/care-providers/search/service", { params: { serviceName } });
-
-// 5. السورت (Top Rated, Experience)
 export const sortCareProviders = (sortBy) => API.get("/care-providers/sort", { params: { sortBy } });
-
-// 6. السيرش الحر (الاسم، الوصف، الخ)
 export const freeSearchCareProviders = (query) => API.get("/care-providers/free-search", { params: { query } });
 
+
+
+
+
+
+
+
+
+
+
+
+// جلب تفاصيل مقدم الخدمة
+export const getCareProviderById = (id) => API.get(`/care-providers/${getCleanId(id)}`);
+
+// جلب المراجعات (استخدمنا API وليس axios العادي لضمان التوكن)
+export const getProviderReviews = (providerId) => API.get(`/reviews/provider/${getCleanId(providerId)}`);
+
+// إضافة مراجعة (المسار الصحيح للباك إند هو /reviews)
+export const addReview = (reviewData) => API.post(`/reviews`, reviewData);
+
+// إنشاء حجز (المسار في الباك إند هو /bookings)
+export const createBooking = (bookingData) => API.post("/bookings", bookingData);
+
+
+
+
+
+
+// ---------------- BOOKINGS ----------------
+export const bookSession = (data) =>
+  API.post("/provider-bookings", data);
+
+// ---------------- REVIEWS ----------------
+export const postReview = (providerId, data) =>
+  API.post(`/care-providers/${providerId}/review`, data);
+
+// ---------------- PROVIDER DETAILS ----------------
+export const fetchProviderDetails = (id) =>
+  API.get(`/care-providers/${id}`).then(res => res.data);
+
+export const fetchProviderReviews = (id) =>
+  API.get(`/care-providers/${id}/reviews`).then(res => res.data || []);
 export default API;
+
+

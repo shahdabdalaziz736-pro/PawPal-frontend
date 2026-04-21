@@ -1,10 +1,12 @@
 import * as API from "./api";
+import { getCleanId } from "./api"; // استيراد الدالة من ملف api
 
-// جلب رابط الباك إند الأساسي من الـ env (مثلاً http://localhost:8092)
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL;
+// جلب رابط الباك إند الأساسي من الـ env
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8092";
 
 
-// --- Auth Services ---
+
+// --- [Auth Services] (حاجتك - بدون تغيير) ---
 
 export const signup = async (data) => {
   try {
@@ -63,85 +65,60 @@ export const resetPassword = async (resetData) => {
   }
 };
 
-// --- User & Profile Services ---
-
-/**
- * جلب بيانات البروفايل
- */
+// --- [User & Profile Services] (حاجتك - بدون تغيير) ---
 
 export const fetchProfile = async () => {
   try {
     const response = await API.getProfile();
-    // فك التغليف بناءً على رد الباك إند
     const data = response.data.user || response.data.data || response.data;
-
-    // بنجرب كل المسميات اللي ممكن جنا تبعتها من الباك إند
     const rawImagePath = data.profileImageUrl || data.profileImage || data.profile_image_url;
 
     if (rawImagePath) {
-      // بما إن الباك إند عندك في UserServiceImpl بيرجع الـ URL كامل بيبدأ بـ http
-      // فإحنا بنستخدمه زي ما هو لو كان كامل
       if (rawImagePath.startsWith('http')) {
         data.profileImageUrl = rawImagePath;
       } else {
-        // لو الباك إند بعت اسم الصورة بس، بنركب المسار يدوي
         const cleanPath = rawImagePath.startsWith('/') ? rawImagePath.substring(1) : rawImagePath;
         data.profileImageUrl = `${API_BASE_URL}/pawpal-uploads/profile_images/${cleanPath}`;
       }
     } else {
       data.profileImageUrl = null;
     }
-
-    console.log("🛠️ Profile Image Final URL:", data.profileImageUrl);
     return data;
   } catch (error) {
     throw error.response?.data?.message || "Failed to load profile";
   }
 };
 
-/**
- * تحديث بيانات البروفايل النصية
- */
 export const updateUserProfile = async (formData) => {
   try {
     const response = await API.updateProfile(formData);
-    
-    // تحديث التوكن لو الإيميل اتغير
     if (response.data.accessToken) {
       localStorage.setItem("accessToken", response.data.accessToken);
     } else if (response.data.data?.accessToken) {
       localStorage.setItem("accessToken", response.data.data.accessToken);
     }
-    
     return response.data;
   } catch (error) {
     throw error.response?.data?.message || error.response?.data || "Failed to update profile";
   }
 };
 
-/**
- * رفع صورة البروفايل فقط
- */
 export const uploadImage = async (file) => {
   try {
     const formData = new FormData();
-    formData.append("file", file); // "file" هو المفتاح المطلوب في الباك إند
+    formData.append("file", file);
     const response = await API.uploadProfileImage(formData);
-    return response.data; // هيرجع الـ URL الجديد للصورة
+    return response.data;
   } catch (error) {
     throw error.response?.data?.message || "Image upload failed";
   }
 };
 
-/**
- * مسح صورة البروفايل
- */
 export const removeImage = async () => {
   try {
     const response = await API.deleteProfileImage();
     return response?.data;
   } catch (error) {
-    // لو الباك إند بعت null والـ axios رمى error، إحنا بنعتبرها نجاح لأننا عارفين الباك إند مسح فعلاً
     console.warn("Handled empty response from server");
     return { message: "Success" }; 
   }
@@ -151,54 +128,79 @@ export const removeImage = async () => {
 
 
 
+// --- Care Providers  من هنا يا جات جي بي تي  اللي هتعدل فيه لو محتاج تعديل
 
 export const fetchCareProviders = async (filters = {}) => {
   try {
     let response;
-    
-    // 1. البحث الحر (الخانة اللي فوق) - مفيش تغيير في المنطق
+    // الحفاظ على طريقة السيرش والسورت كما هي لأنها شغالة عندك
     if (filters.query) {
       response = await API.freeSearchCareProviders(filters.query);
-    } 
-    
-    // 2. الترتيب (Sort) - مفيش تغيير في المنطق
-    else if (filters.sortBy) {
+    } else if (filters.sortBy) {
       response = await API.sortCareProviders(filters.sortBy);
-    } 
-    
-    // 3. البحث بالخدمة فقط (التعديل المهم هنا)
-    // صاحبتك عملت لها Endpoint مستقل: /search/service
-    else if (filters.serviceName) {
+    } else if (filters.serviceName) {
       response = await API.searchByService(filters.serviceName);
-    } 
-    
-    // 4. الفلترة بالنوع (title) أو المهارات (about)
-    else if (filters.petType || filters.about) {
-      const params = {
-        title: filters.petType || null,
-        about: filters.about || null
-      };
+    } else if (filters.petType || filters.about) {
+      const params = { title: filters.petType || null, about: filters.about || null };
       response = await API.searchCareProviders(params);
-    } 
-    
-    // 5. العرض العادي لو مفيش أي فلاتر
-    else {
+    } else {
       response = await API.getAllCareProviders();
     }
 
-    // معالجة البيانات (Data Mapping)
     const data = response.data.data || response.data || [];
     
     return data.map(p => ({
       ...p,
-      // تأكدي إن المابينج بياخد الـ field الصح من الـ Entity
-      profileImageUrl: p.profileImageUrl || p.profileImage || null, 
+      // تصحيح مسمى الصورة ليقرأ من الداتابيز (profile_image)
+      profileImageUrl: (p.profile_image || p.profileImage) && !(p.profile_image || p.profileImage).startsWith('http')
+        ? `${API_BASE_URL}/pawpal-uploads/profile_images/${p.profile_image || p.profileImage}`
+        : (p.profile_image || p.profileImage || "/placeholder-avatar.png"),
       fullName: p.name || "Care Provider",
-      id: p.id
+      // التأكد من وجود ID صحيح للكارت عشان الزرار ما يطلعش temp-0
+      id: p.id || p.providerId 
     }));
-
   } catch (error) {
     console.error("Fetch Providers Error:", error);
     return [];
+  }
+};
+
+// --- [Care Providers & Reviews Details] ---
+
+export const fetchProviderDetails = async (id) => {
+  try {
+    const response = await API.getCareProviderById(id);
+    return response.data.data || response.data;
+  } catch (error) {
+    throw error.response?.data?.message || "Failed to load provider details";
+  }
+};
+
+export const fetchProviderReviews = async (providerId) => {
+  try {
+    const response = await API.getProviderReviews(providerId);
+    return response.data.data || response.data || [];
+  } catch (error) {
+    console.error("Error fetching reviews:", error);
+    return [];
+  }
+};
+
+export const bookSession = async (bookingData) => {
+  try {
+    // الباك إند مستني التوكن من الـ Header و البيانات دي في الـ Body
+    const response = await API.createBooking(bookingData);
+    return response.data;
+  } catch (error) {
+    throw error.response?.data?.message || "Booking failed";
+  }
+};
+
+export const postReview = async (reviewData) => {
+  try {
+    const response = await API.addReview(reviewData);
+    return response.data;
+  } catch (error) {
+    throw error.response?.data?.message || "Failed to add review";
   }
 };
