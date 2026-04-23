@@ -223,6 +223,16 @@ export const bookSession = async (bookingData) => {
   }
 };
 
+//===========Jana
+export const calculateBookingPrice = async (bookingData) => {
+  try {
+    const response = await API.calculateBookingPrice(bookingData);
+    return response.data.totalPrice || response.data;
+  } catch (error) {
+    throw error.response?.data?.message || "Failed to calculate price";
+  }
+};
+
 // export const postReview = async (reviewData) => {
 //   try {
 //     const response = await API.addReview(reviewData);

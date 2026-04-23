@@ -5,6 +5,7 @@ import {
   fetchProviderReviews,
   bookSession,
   postReview,
+  calculateBookingPrice,
 } from "../../services/authService";
 import { Star } from "lucide-react";
 
@@ -26,6 +27,8 @@ const CareProfile = () => {
     fromTime: "",
     toTime: "",
   });
+
+  const [calculatedPrice, setCalculatedPrice] = useState(null);
 
   //  ====Jana==== total price
   // function to calculate total price automatically
@@ -84,6 +87,43 @@ const CareProfile = () => {
     email: "",
   });
 
+  //================Jana==========
+
+  useEffect(() => {
+    const calculatePrice = async () => {
+      if (
+        !bookingData.serviceId ||
+        !bookingData.fromDate ||
+        !bookingData.toDate ||
+        !bookingData.fromTime ||
+        !bookingData.toTime
+      )
+        return;
+
+      try {
+        const dataToSend = {
+          providerId: parseInt(cleanId),
+          serviceId: parseInt(bookingData.serviceId),
+          numberOfPets: parseInt(bookingData.numberOfPets) || 1,
+          petKind: bookingData.petKind,
+          fromDate: bookingData.fromDate,
+          toDate: bookingData.toDate,
+          fromTime: bookingData.fromTime,
+          toTime: bookingData.toTime,
+        };
+
+        const res = await calculateBookingPrice(dataToSend);
+
+        setCalculatedPrice(res);
+      } catch (e) {
+        console.log("Price calc error", e);
+      }
+    };
+
+    calculatePrice();
+  }, [bookingData]);
+  /////////////////////////////////
+
   useEffect(() => {
     const loadData = async () => {
       if (!cleanId) return;
@@ -134,7 +174,6 @@ const CareProfile = () => {
 
   //==========Jana==
   const handleBooking = async () => {
-    // التأكد من ملء البيانات الأساسية
     if (
       !bookingData.serviceId ||
       !bookingData.fromDate ||
@@ -158,7 +197,11 @@ const CareProfile = () => {
 
       console.log("Sending Data:", dataToSend); // للتأكد في الـ Console
 
-      await bookSession(dataToSend);
+      const response = await bookSession(dataToSend);
+      console.log("Backend total price", response.totalPrice);
+      setCalculatedPrice(response.totalPrice);
+
+      // await bookSession(dataToSend);
       alert("Booking Successful! 🐾");
     } catch (error) {
       console.error("Booking Error:", error);
@@ -393,7 +436,12 @@ const CareProfile = () => {
                 <hr className="border-gray-400 my-4" />
                 <div className="flex justify-between items-center font-bold text-lg">
                   <span>Total</span>
-                  <span>{calculateDynamicPrice()} EGP</span>
+                  <span>
+                    {calculatedPrice !== null
+                      ? calculatedPrice
+                      : calculateDynamicPrice()}{" "}
+                    EGP
+                  </span>
                 </div>
 
                 <button

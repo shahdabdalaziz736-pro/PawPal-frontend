@@ -96,6 +96,9 @@ export const getCareProviderById = (id) =>
 export const getProviderReviews = (providerId) =>
   API.get(`/care-providers/${getCleanId(providerId)}/reviews`);
 
+export const calculateBookingPrice = (data) =>
+  API.post("/provider-bookings/calculate", data);
+
 // إضافة مراجعة (المسار الصحيح للباك إند هو /reviews)
 // export const addReview = (reviewData) => API.post(`/reviews`, reviewData);
 
