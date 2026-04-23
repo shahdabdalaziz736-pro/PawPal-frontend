@@ -254,3 +254,67 @@ export const postReview = async (providerId, reviewData) => {
     throw error.response?.data?.message || "Failed to add review";
   }
 };
+// <<<<<<< Updated upstream
+// =======
+// ================= [Health Services] =================
+
+export const fetchHealthProviderDetails = async (id) => {
+  try {
+    // استخدمنا fetchVetDetails اللي في api.js
+    const data = await API.fetchVetDetails(id); 
+    if (!data) return null;
+
+    // عملنا Mapping عشان الفرونت عندك بيفهم المسميات دي
+    return {
+      ...data,
+      profileImage: data.imagePath, // الباكيند بيبعت imagePath
+      about: data.aboutMe,         // الباكيند بيبعت aboutMe
+      title: data.specialization,  // الباكيند بيبعت specialization
+      yearsOfExperience: data.experience
+    };
+  } catch (error) { 
+    console.error("Error fetching vet details:", error);
+    return null; 
+  }
+};
+
+export const fetchHealthProviderReviews = async (id) => {
+  try {
+    // استخدمنا fetchVetReviews اللي في api.js
+    const data = await API.fetchVetReviews(id);
+    return Array.isArray(data) ? data : [];
+  } catch (error) { 
+    console.error("Error fetching vet reviews:", error);
+    return []; 
+  }
+};
+
+// ================= [Common / Booking & Reviews] =================
+
+export const bookHealthSession = async (data) => {
+  try {
+    // تأكدي إن الدالة دي موجودة في api.js (إحنا سميناها bookSessions هناك)
+    const response = await API.bookSessions(data);
+    return response.data;
+  } catch (error) {
+    throw error.response?.data?.message || "Booking failed";
+  }
+};
+
+export const postHealthReview = async (providerId, reviewData) => {
+  try {
+    // تجهيز البيانات حسب AddReviewRequest في الباكيند
+    const requestBody = {
+      reviewerName: reviewData.reviewerName || reviewData.name,
+      comment: reviewData.comment,
+      rating: parseFloat(reviewData.rating)
+    };
+    
+    // بننادي postVetReview اللي في api.js
+    const response = await API.postVetReview(providerId, requestBody);
+    return response.data;
+  } catch (error) { 
+    throw error.response?.data?.message || "Failed to post review"; 
+  }
+};
+// >>>>>>> Stashed changes
