@@ -14,6 +14,9 @@ import EditProfile from "../pages/profile/EditProfile";
 import { AddPet } from "../pages/profile/AddPet"; 
 import { Care } from "../pages/auth/Care"; 
 import CareProfile from "../pages/careProfile/CareProfile"; 
+import Market from "../pages/market/Market"; 
+import ProductDetails from "../pages/market/ProductDetails";
+
 
 const PrivateRoute = ({ children }) => {
   const { accessToken } = useContext(AuthContext);
@@ -69,7 +72,9 @@ export default function Router() {
             </PrivateRoute>
           } 
         />
-
+        // داخل الـ Routes
+        <Route path="/shop" element={<Market />} />
+        <Route path="/product/:id" element={<ProductDetails />} />
         <Route path="/edit-profile" element={<PrivateRoute><EditProfile /></PrivateRoute>} />
         <Route path="/add-pet" element={<PrivateRoute><AddPet /></PrivateRoute>} />
         <Route path="/edit-pet/:id" element={<PrivateRoute><AddPet /></PrivateRoute>} />
