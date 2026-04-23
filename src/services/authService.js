@@ -2,14 +2,8 @@ import * as API from "./api";
 import { getCleanId } from "./api"; // استيراد الدالة من ملف api
 
 // جلب رابط الباك إند الأساسي من الـ env
-<<<<<<< HEAD
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8092";
-
-
-=======
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || "http://localhost:8092";
->>>>>>> Jana-add-get-review
 
 // --- [Auth Services] (حاجتك - بدون تغيير) ---
 
@@ -18,13 +12,9 @@ export const signup = async (data) => {
     const response = await API.signUp(data);
     return response.data;
   } catch (error) {
-<<<<<<< HEAD
-    throw error.response?.data?.message || error.response?.data || "Signup failed";
-=======
     throw (
       error.response?.data?.message || error.response?.data || "Signup failed"
     );
->>>>>>> Jana-add-get-review
   }
 };
 
@@ -36,13 +26,9 @@ export const login = async (data) => {
     }
     return response.data;
   } catch (error) {
-<<<<<<< HEAD
-    throw error.response?.data?.message || error.response?.data || "Login failed";
-=======
     throw (
       error.response?.data?.message || error.response?.data || "Login failed"
     );
->>>>>>> Jana-add-get-review
   }
 };
 
@@ -51,26 +37,16 @@ export const verifyOtp = async (data) => {
     const response = await API.verifyOtp(data);
     return response.data;
   } catch (error) {
-<<<<<<< HEAD
-    throw error.response?.data?.message || error.response?.data || "Verification failed";
-=======
     throw (
       error.response?.data?.message ||
       error.response?.data ||
       "Verification failed"
     );
->>>>>>> Jana-add-get-review
   }
 };
 
 export const resendOtp = async (email) => {
   try {
-<<<<<<< HEAD
-    const response = await API.resendOtp(email); 
-    return response.data;
-  } catch (error) {
-    throw error.response?.data?.message || error.response?.data || "Error resending OTP";
-=======
     const response = await API.resendOtp(email);
     return response.data;
   } catch (error) {
@@ -79,7 +55,6 @@ export const resendOtp = async (email) => {
       error.response?.data ||
       "Error resending OTP"
     );
->>>>>>> Jana-add-get-review
   }
 };
 
@@ -88,15 +63,11 @@ export const initiateForgotPassword = async (email) => {
     const response = await API.initiateForgotPassword(email);
     return response.data;
   } catch (error) {
-<<<<<<< HEAD
-    throw error.response?.data?.message || error.response?.data || "Error initiating password reset";
-=======
     throw (
       error.response?.data?.message ||
       error.response?.data ||
       "Error initiating password reset"
     );
->>>>>>> Jana-add-get-review
   }
 };
 
@@ -105,15 +76,11 @@ export const resetPassword = async (resetData) => {
     const response = await API.resetPassword(resetData);
     return response.data;
   } catch (error) {
-<<<<<<< HEAD
-    throw error.response?.data?.message || error.response?.data || "Password reset failed";
-=======
     throw (
       error.response?.data?.message ||
       error.response?.data ||
       "Password reset failed"
     );
->>>>>>> Jana-add-get-review
   }
 };
 
@@ -123,15 +90,6 @@ export const fetchProfile = async () => {
   try {
     const response = await API.getProfile();
     const data = response.data.user || response.data.data || response.data;
-<<<<<<< HEAD
-    const rawImagePath = data.profileImageUrl || data.profileImage || data.profile_image_url;
-
-    if (rawImagePath) {
-      if (rawImagePath.startsWith('http')) {
-        data.profileImageUrl = rawImagePath;
-      } else {
-        const cleanPath = rawImagePath.startsWith('/') ? rawImagePath.substring(1) : rawImagePath;
-=======
     const rawImagePath =
       data.profileImageUrl || data.profileImage || data.profile_image_url;
 
@@ -142,7 +100,6 @@ export const fetchProfile = async () => {
         const cleanPath = rawImagePath.startsWith("/")
           ? rawImagePath.substring(1)
           : rawImagePath;
->>>>>>> Jana-add-get-review
         data.profileImageUrl = `${API_BASE_URL}/pawpal-uploads/profile_images/${cleanPath}`;
       }
     } else {
@@ -164,15 +121,11 @@ export const updateUserProfile = async (formData) => {
     }
     return response.data;
   } catch (error) {
-<<<<<<< HEAD
-    throw error.response?.data?.message || error.response?.data || "Failed to update profile";
-=======
     throw (
       error.response?.data?.message ||
       error.response?.data ||
       "Failed to update profile"
     );
->>>>>>> Jana-add-get-review
   }
 };
 
@@ -193,21 +146,10 @@ export const removeImage = async () => {
     return response?.data;
   } catch (error) {
     console.warn("Handled empty response from server");
-<<<<<<< HEAD
-    return { message: "Success" }; 
-  }
-};
-
-
-
-
-
-=======
     return { message: "Success" };
   }
 };
 
->>>>>>> Jana-add-get-review
 // --- Care Providers  من هنا يا جات جي بي تي  اللي هتعدل فيه لو محتاج تعديل
 
 export const fetchCareProviders = async (filters = {}) => {
@@ -221,32 +163,16 @@ export const fetchCareProviders = async (filters = {}) => {
     } else if (filters.serviceName) {
       response = await API.searchByService(filters.serviceName);
     } else if (filters.petType || filters.about) {
-<<<<<<< HEAD
-      const params = { title: filters.petType || null, about: filters.about || null };
-=======
       const params = {
         title: filters.petType || null,
         about: filters.about || null,
       };
->>>>>>> Jana-add-get-review
       response = await API.searchCareProviders(params);
     } else {
       response = await API.getAllCareProviders();
     }
 
     const data = response.data.data || response.data || [];
-<<<<<<< HEAD
-    
-    return data.map(p => ({
-      ...p,
-      // تصحيح مسمى الصورة ليقرأ من الداتابيز (profile_image)
-      profileImageUrl: (p.profile_image || p.profileImage) && !(p.profile_image || p.profileImage).startsWith('http')
-        ? `${API_BASE_URL}/pawpal-uploads/profile_images/${p.profile_image || p.profileImage}`
-        : (p.profile_image || p.profileImage || "/placeholder-avatar.png"),
-      fullName: p.name || "Care Provider",
-      // التأكد من وجود ID صحيح للكارت عشان الزرار ما يطلعش temp-0
-      id: p.id || p.providerId 
-=======
 
     return data.map((p) => ({
       ...p,
@@ -259,7 +185,6 @@ export const fetchCareProviders = async (filters = {}) => {
       fullName: p.name || "Care Provider",
       // التأكد من وجود ID صحيح للكارت عشان الزرار ما يطلعش temp-0
       id: p.id || p.providerId,
->>>>>>> Jana-add-get-review
     }));
   } catch (error) {
     console.error("Fetch Providers Error:", error);
@@ -298,11 +223,6 @@ export const bookSession = async (bookingData) => {
   }
 };
 
-<<<<<<< HEAD
-export const postReview = async (reviewData) => {
-  try {
-    const response = await API.addReview(reviewData);
-=======
 // export const postReview = async (reviewData) => {
 //   try {
 //     const response = await API.addReview(reviewData);
@@ -319,13 +239,8 @@ export const postReview = async (providerId, reviewData) => {
       rating: reviewData.rating,
       comment: reviewData.comment,
     });
->>>>>>> Jana-add-get-review
     return response.data;
   } catch (error) {
     throw error.response?.data?.message || "Failed to add review";
   }
-<<<<<<< HEAD
 };
-=======
-};
->>>>>>> Jana-add-get-review
