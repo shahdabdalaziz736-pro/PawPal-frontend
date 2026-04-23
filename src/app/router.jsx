@@ -14,6 +14,7 @@ import EditProfile from "../pages/profile/EditProfile";
 import { AddPet } from "../pages/profile/AddPet"; 
 import { Care } from "../pages/auth/Care"; 
 import CareProfile from "../pages/careProfile/CareProfile"; 
+import VideoLibrary from "../pages/Videos/VideoLibrary";
 
 const PrivateRoute = ({ children }) => {
   const { accessToken } = useContext(AuthContext);
@@ -31,6 +32,7 @@ export default function Router() {
         <Route path="/verify-otp" element={<VerifyOtp />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/oauth-success" element={<OAuthSuccess />} />
+        <Route path="/videos" element={<VideoLibrary />} />
 
         {/* المسارات المحمية */}
         <Route 
