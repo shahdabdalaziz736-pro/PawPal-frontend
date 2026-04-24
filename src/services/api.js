@@ -124,3 +124,24 @@ export const fetchProviderDetails = (id) =>
 export const fetchProviderReviews = (id) =>
   API.get(`/care-providers/${id}/reviews`).then((res) => res.data || []);
 export default API;
+
+
+// ============================================================
+// أضيفي السطور دي في نهاية ملف api.js
+// (بدل الكود القديم للفيديوهات)
+// ============================================================
+
+export const getAllVideos = () =>
+  API.get(`/videos`);
+
+export const getVideosByCategory = (category) =>
+  API.get(`/videos/category/${category}`);
+
+export const searchVideos = (term) =>
+  API.get(`/videos/search?q=${encodeURIComponent(term)}`);
+
+export const getTopRatedVideos = () =>
+  API.get(`/videos/top-rated`);
+
+export const getMostPopularVideos = () =>
+  API.get(`/videos/most-popular`);
