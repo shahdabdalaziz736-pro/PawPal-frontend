@@ -79,7 +79,7 @@ export default function Router() {
         <Route path="/add-pet" element={<PrivateRoute><AddPet /></PrivateRoute>} />
         <Route path="/edit-pet/:id" element={<PrivateRoute><AddPet /></PrivateRoute>} />
         <Route path="/home" element={<PrivateRoute><LandingPage /></PrivateRoute>} />
-
+        <Route path="/product/:id" element={<ProductDetails />} />
         {/* الـ Fallback مهم يفضل موجود بس بعد ما صلحنا المسار فوق */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
