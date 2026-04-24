@@ -2,9 +2,8 @@ import * as API from "./api";
 import { getCleanId } from "./api"; // استيراد الدالة من ملف api
 
 // جلب رابط الباك إند الأساسي من الـ env
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:8092";
-
-
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || "http://localhost:8092";
 
 // --- [Auth Services] (حاجتك - بدون تغيير) ---
 
@@ -13,7 +12,9 @@ export const signup = async (data) => {
     const response = await API.signUp(data);
     return response.data;
   } catch (error) {
-    throw error.response?.data?.message || error.response?.data || "Signup failed";
+    throw (
+      error.response?.data?.message || error.response?.data || "Signup failed"
+    );
   }
 };
 
@@ -25,7 +26,9 @@ export const login = async (data) => {
     }
     return response.data;
   } catch (error) {
-    throw error.response?.data?.message || error.response?.data || "Login failed";
+    throw (
+      error.response?.data?.message || error.response?.data || "Login failed"
+    );
   }
 };
 
@@ -34,16 +37,24 @@ export const verifyOtp = async (data) => {
     const response = await API.verifyOtp(data);
     return response.data;
   } catch (error) {
-    throw error.response?.data?.message || error.response?.data || "Verification failed";
+    throw (
+      error.response?.data?.message ||
+      error.response?.data ||
+      "Verification failed"
+    );
   }
 };
 
 export const resendOtp = async (email) => {
   try {
-    const response = await API.resendOtp(email); 
+    const response = await API.resendOtp(email);
     return response.data;
   } catch (error) {
-    throw error.response?.data?.message || error.response?.data || "Error resending OTP";
+    throw (
+      error.response?.data?.message ||
+      error.response?.data ||
+      "Error resending OTP"
+    );
   }
 };
 
@@ -52,7 +63,11 @@ export const initiateForgotPassword = async (email) => {
     const response = await API.initiateForgotPassword(email);
     return response.data;
   } catch (error) {
-    throw error.response?.data?.message || error.response?.data || "Error initiating password reset";
+    throw (
+      error.response?.data?.message ||
+      error.response?.data ||
+      "Error initiating password reset"
+    );
   }
 };
 
@@ -61,7 +76,11 @@ export const resetPassword = async (resetData) => {
     const response = await API.resetPassword(resetData);
     return response.data;
   } catch (error) {
-    throw error.response?.data?.message || error.response?.data || "Password reset failed";
+    throw (
+      error.response?.data?.message ||
+      error.response?.data ||
+      "Password reset failed"
+    );
   }
 };
 
@@ -71,13 +90,16 @@ export const fetchProfile = async () => {
   try {
     const response = await API.getProfile();
     const data = response.data.user || response.data.data || response.data;
-    const rawImagePath = data.profileImageUrl || data.profileImage || data.profile_image_url;
+    const rawImagePath =
+      data.profileImageUrl || data.profileImage || data.profile_image_url;
 
     if (rawImagePath) {
-      if (rawImagePath.startsWith('http')) {
+      if (rawImagePath.startsWith("http")) {
         data.profileImageUrl = rawImagePath;
       } else {
-        const cleanPath = rawImagePath.startsWith('/') ? rawImagePath.substring(1) : rawImagePath;
+        const cleanPath = rawImagePath.startsWith("/")
+          ? rawImagePath.substring(1)
+          : rawImagePath;
         data.profileImageUrl = `${API_BASE_URL}/pawpal-uploads/profile_images/${cleanPath}`;
       }
     } else {
@@ -99,7 +121,11 @@ export const updateUserProfile = async (formData) => {
     }
     return response.data;
   } catch (error) {
-    throw error.response?.data?.message || error.response?.data || "Failed to update profile";
+    throw (
+      error.response?.data?.message ||
+      error.response?.data ||
+      "Failed to update profile"
+    );
   }
 };
 
@@ -120,13 +146,9 @@ export const removeImage = async () => {
     return response?.data;
   } catch (error) {
     console.warn("Handled empty response from server");
-    return { message: "Success" }; 
+    return { message: "Success" };
   }
 };
-
-
-
-
 
 // --- Care Providers  من هنا يا جات جي بي تي  اللي هتعدل فيه لو محتاج تعديل
 
@@ -141,23 +163,28 @@ export const fetchCareProviders = async (filters = {}) => {
     } else if (filters.serviceName) {
       response = await API.searchByService(filters.serviceName);
     } else if (filters.petType || filters.about) {
-      const params = { title: filters.petType || null, about: filters.about || null };
+      const params = {
+        title: filters.petType || null,
+        about: filters.about || null,
+      };
       response = await API.searchCareProviders(params);
     } else {
       response = await API.getAllCareProviders();
     }
 
     const data = response.data.data || response.data || [];
-    
-    return data.map(p => ({
+
+    return data.map((p) => ({
       ...p,
       // تصحيح مسمى الصورة ليقرأ من الداتابيز (profile_image)
-      profileImageUrl: (p.profile_image || p.profileImage) && !(p.profile_image || p.profileImage).startsWith('http')
-        ? `${API_BASE_URL}/pawpal-uploads/profile_images/${p.profile_image || p.profileImage}`
-        : (p.profile_image || p.profileImage || "/placeholder-avatar.png"),
+      profileImageUrl:
+        (p.profile_image || p.profileImage) &&
+        !(p.profile_image || p.profileImage).startsWith("http")
+          ? `${API_BASE_URL}/pawpal-uploads/profile_images/${p.profile_image || p.profileImage}`
+          : p.profile_image || p.profileImage || "/placeholder-avatar.png",
       fullName: p.name || "Care Provider",
       // التأكد من وجود ID صحيح للكارت عشان الزرار ما يطلعش temp-0
-      id: p.id || p.providerId 
+      id: p.id || p.providerId,
     }));
   } catch (error) {
     console.error("Fetch Providers Error:", error);
@@ -196,9 +223,32 @@ export const bookSession = async (bookingData) => {
   }
 };
 
-export const postReview = async (reviewData) => {
+//===========Jana
+export const calculateBookingPrice = async (bookingData) => {
   try {
-    const response = await API.addReview(reviewData);
+    const response = await API.calculateBookingPrice(bookingData);
+    return response.data.totalPrice || response.data;
+  } catch (error) {
+    throw error.response?.data?.message || "Failed to calculate price";
+  }
+};
+
+// export const postReview = async (reviewData) => {
+//   try {
+//     const response = await API.addReview(reviewData);
+//     return response.data;
+//   } catch (error) {
+//     throw error.response?.data?.message || "Failed to add review";
+//   }
+// };
+
+//====Jana===
+export const postReview = async (providerId, reviewData) => {
+  try {
+    const response = await API.addReview(providerId, {
+      rating: reviewData.rating,
+      comment: reviewData.comment,
+    });
     return response.data;
   } catch (error) {
     throw error.response?.data?.message || "Failed to add review";
