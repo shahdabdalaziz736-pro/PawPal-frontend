@@ -135,6 +135,9 @@ export const fetchProviderReviews = (id) =>
 export const getVetsByCategory = (category) => 
     API.get("/api/v1/providers", { params: { category } }).then(res => res.data);
 
+
+export const bookVetSession = (data) =>
+  API.post("/api/v1/bookings/add", data);
 // 2. البحث الحر (Free Search)
 // الباكيند: @GetMapping("/search") -> /api/v1/providers/search?keyword=...
 export const searchVets = (keyword) => 

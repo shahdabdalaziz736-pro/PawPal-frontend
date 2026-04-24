@@ -3,7 +3,7 @@ import { getCleanId } from "./api"; // استيراد الدالة من ملف a
 
 // جلب رابط الباك إند الأساسي من الـ env
 const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:8092";
+import.meta.env.VITE_API_BASE_URL || "http://localhost:8092";
 
 // --- [Auth Services] (حاجتك - بدون تغيير) ---
 
@@ -256,65 +256,91 @@ export const postReview = async (providerId, reviewData) => {
 };
 // <<<<<<< Updated upstream
 // =======
-// ================= [Health Services] =================
+// ================= [ SECTION: HEALTH / VETS ] =================
+
+// 1. جلب الدكاترة حسب القسم
+export const getVetsByCategory = (category) =>
+  API.get("/api/v1/providers", { params: { category } }).then(res => res.data);
+
+// 2. البحث الحر
+export const searchVets = (keyword) =>
+  API.get("/api/v1/providers/search", { params: { keyword } }).then(res => res.data);
+
+// 3. جلب الأعلى تقييماً
+export const getTopRatedVets = () =>
+  API.get("/api/v1/providers/top-rated").then(res => res.data);
+
+// 4. جلب تفاصيل دكتور واحد
+export const fetchVetDetails = (id) =>
+  API.get(`/api/v1/providers/${id}`).then(res => res.data);
+
+// 5. جلب مراجعات الدكتور
+// الباك بيرجع: [{ reviewer, comment, rating }]  ← VetReviewResponse.java
+export const fetchVetReviews = (id) =>
+  API.get(`/api/v1/providers/${id}/reviews`).then(res => res.data);
+
+// 6. إضافة مراجعة
+// الباك متوقع: { comment, rating } فقط — userEmail بيجي من SecurityContext (JWT)
+export const postVetReview = (vetId, reviewData) =>
+  API.post(`/api/v1/providers/${vetId}/reviews`, reviewData);
+
+// 7. رفع صورة
+export const uploadVetImage = (vetId, formData) =>
+  API.post(`/api/v1/providers/${vetId}/upload-image`, formData);
+
+export default API;
+
 
 export const fetchHealthProviderDetails = async (id) => {
   try {
-    // استخدمنا fetchVetDetails اللي في api.js
-    const data = await API.fetchVetDetails(id); 
+    const data = await API.fetchVetDetails(id);
     if (!data) return null;
 
-    // عملنا Mapping عشان الفرونت عندك بيفهم المسميات دي
     return {
       ...data,
-      profileImage: data.imagePath, // الباكيند بيبعت imagePath
-      about: data.aboutMe,         // الباكيند بيبعت aboutMe
-      title: data.specialization,  // الباكيند بيبعت specialization
-      yearsOfExperience: data.experience
+      profileImage: data.imagePath,
+      about: data.aboutMe,
+      title: data.specialization,
+      yearsOfExperience: data.experience,
     };
-  } catch (error) { 
+  } catch (error) {
     console.error("Error fetching vet details:", error);
-    return null; 
+    return null;
   }
 };
 
 export const fetchHealthProviderReviews = async (id) => {
   try {
-    // استخدمنا fetchVetReviews اللي في api.js
     const data = await API.fetchVetReviews(id);
     return Array.isArray(data) ? data : [];
-  } catch (error) { 
+  } catch (error) {
     console.error("Error fetching vet reviews:", error);
-    return []; 
+    return [];
   }
 };
 
-// ================= [Common / Booking & Reviews] =================
+
 
 export const bookHealthSession = async (data) => {
   try {
-    // تأكدي إن الدالة دي موجودة في api.js (إحنا سميناها bookSessions هناك)
-    const response = await API.bookSessions(data);
+    const response = await API.bookVetSession(data);
     return response.data;
   } catch (error) {
     throw error.response?.data?.message || "Booking failed";
   }
 };
 
+
 export const postHealthReview = async (providerId, reviewData) => {
   try {
-    // تجهيز البيانات حسب AddReviewRequest في الباكيند
-    const requestBody = {
-      reviewerName: reviewData.reviewerName || reviewData.name,
+    const response = await API.postVetReview(providerId, {
+      rating: parseFloat(reviewData.rating),
       comment: reviewData.comment,
-      rating: parseFloat(reviewData.rating)
-    };
-    
-    // بننادي postVetReview اللي في api.js
-    const response = await API.postVetReview(providerId, requestBody);
+    });
     return response.data;
-  } catch (error) { 
-    throw error.response?.data?.message || "Failed to post review"; 
+  } catch (error) {
+    throw error.response?.data?.message || "Failed to post review";
   }
 };
-// >>>>>>> Stashed changes
+
+
