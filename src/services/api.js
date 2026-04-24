@@ -124,3 +124,11 @@ export const fetchProviderDetails = (id) =>
 export const fetchProviderReviews = (id) =>
   API.get(`/care-providers/${id}/reviews`).then((res) => res.data || []);
 export default API;
+
+// --- Video Endpoints ---
+export const getAllVideos = () => API.get("/videos");
+
+export const getVideosByType = (type) => API.get(`/videos/type/${type}`);
+
+// إذا كان هناك بحث أو فلترة خاصة بالفيديوهات من الباك إند:
+export const searchVideos = (params) => API.get("/videos/search", { params });
