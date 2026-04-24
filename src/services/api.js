@@ -128,7 +128,7 @@ export default API;
 
 // ============================================================
 // أضيفي السطور دي في نهاية ملف api.js
-// (بدل الكود القديم للفيديوهات)
+// وشيلي أي video functions قديمة موجودة قبل كده
 // ============================================================
 
 export const getAllVideos = () =>
@@ -139,9 +139,3 @@ export const getVideosByCategory = (category) =>
 
 export const searchVideos = (term) =>
   API.get(`/videos/search?q=${encodeURIComponent(term)}`);
-
-export const getTopRatedVideos = () =>
-  API.get(`/videos/top-rated`);
-
-export const getMostPopularVideos = () =>
-  API.get(`/videos/most-popular`);

@@ -12,11 +12,11 @@ const VideoLibrary = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedPet, setSelectedPet] = useState([]);
   const [selectedCategory, setSelectedCategory] = useState([]);
-  const [selectedDuration, setSelectedDuration] = useState([]);
+
   const [selectedLanguage, setSelectedLanguage] = useState([]);
   const [sortOption, setSortOption] = useState("");
 
-  // جيب كل الفيديوهات مرة واحدة
+  // جيب كل الفيديوهات مرة واحدة عند فتح الصفحة
   useEffect(() => {
     const fetchAll = async () => {
       try {
@@ -24,11 +24,9 @@ const VideoLibrary = () => {
         const response = await getAllVideos();
         const data = Array.isArray(response) ? response : response?.data || [];
         setAllVideos(data);
-        setVideos(data);
       } catch (error) {
         console.error("VideoLibrary Error:", error);
         setAllVideos([]);
-        setVideos([]);
       } finally {
         setLoading(false);
       }
@@ -36,7 +34,7 @@ const VideoLibrary = () => {
     fetchAll();
   }, []);
 
-  // فلترة محلية - بتدور على camelCase و snake_case مع بعض
+  // فلترة + Sort محلي كل ما يتغير أي حاجة
   useEffect(() => {
     let result = [...allVideos];
 
@@ -51,7 +49,7 @@ const VideoLibrary = () => {
       });
     }
 
-    // Pet filter ← petType أو pet_type
+    // Pet filter → petType من الـ API
     if (selectedPet.length > 0) {
       result = result.filter((v) => {
         const petType = (v.petType || v.pet_type || "").toLowerCase();
@@ -59,7 +57,7 @@ const VideoLibrary = () => {
       });
     }
 
-    // Category filter ← category
+    // Category filter → category
     if (selectedCategory.length > 0) {
       result = result.filter((v) => {
         const cat = (v.category || "").toLowerCase();
@@ -67,7 +65,7 @@ const VideoLibrary = () => {
       });
     }
 
-    // Language filter ← language
+    // Language filter → language
     if (selectedLanguage.length > 0) {
       result = result.filter((v) => {
         const lang = (v.language || "").toLowerCase();
@@ -75,38 +73,23 @@ const VideoLibrary = () => {
       });
     }
 
-    // Duration filter ← duration (بالدقايق)
-    if (selectedDuration.length > 0) {
-      result = result.filter((v) => {
-        const mins = parseInt(v.duration) || 0;
-        return selectedDuration.some((range) => {
-          if (range === "Less 5 minutes") return mins < 5;
-          if (range === "5 - 15 minutes") return mins >= 5 && mins <= 15;
-          if (range === "More 15 minutes") return mins > 15;
-          return false;
-        });
+    // Sort → PublishedAt من الـ API (P كبير)
+    if (sortOption === "newest") {
+      result = [...result].sort((a, b) => {
+        const dateA = new Date(a.PublishedAt || a.publishedAt || a.published_at || 0);
+        const dateB = new Date(b.PublishedAt || b.publishedAt || b.published_at || 0);
+        return dateB - dateA;
+      });
+    } else if (sortOption === "oldest") {
+      result = [...result].sort((a, b) => {
+        const dateA = new Date(a.PublishedAt || a.publishedAt || a.published_at || 0);
+        const dateB = new Date(b.PublishedAt || b.publishedAt || b.published_at || 0);
+        return dateA - dateB;
       });
     }
 
-    // Sort ← publishedAt أو published_at
-    if (sortOption === "newest") {
-      result.sort((a, b) =>
-        new Date(b.publishedAt || b.published_at) - new Date(a.publishedAt || a.published_at)
-      );
-    } else if (sortOption === "oldest") {
-      result.sort((a, b) =>
-        new Date(a.publishedAt || a.published_at) - new Date(b.publishedAt || b.published_at)
-      );
-    } else if (sortOption === "popular") {
-      result.sort((a, b) => (b.viewCount || 0) - (a.viewCount || 0));
-    } else if (sortOption === "commented") {
-      result.sort((a, b) => (b.commentCount || 0) - (a.commentCount || 0));
-    } else if (sortOption === "rating") {
-      result.sort((a, b) => (b.rating || 0) - (a.rating || 0));
-    }
-
     setVideos(result);
-  }, [allVideos, searchTerm, selectedPet, selectedCategory, selectedLanguage, selectedDuration, sortOption]);
+  }, [allVideos, searchTerm, selectedPet, selectedCategory, selectedLanguage, sortOption]);
 
   const handleFilterToggle = (value, currentArray, setFn) => {
     setFn(
@@ -193,6 +176,8 @@ const VideoLibrary = () => {
 
           {/* Main */}
           <main className="flex-1 w-full pb-10">
+
+            {/* Search & Sort */}
             <div className="flex flex-col sm:flex-row gap-3 mb-6">
               <div className="relative w-full sm:w-[68%]">
                 <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
@@ -211,9 +196,6 @@ const VideoLibrary = () => {
                   className="w-full h-[52px] px-6 rounded-full border border-gray-100 outline-none bg-white font-bold text-[14px] appearance-none focus:border-[#B59ECC]"
                 >
                   <option value="">Sort by</option>
-                  <option value="popular">Most Popular</option>
-                  <option value="commented">Most Commented</option>
-                  <option value="rating">Top Rated</option>
                   <option value="newest">Newest First</option>
                   <option value="oldest">Oldest First</option>
                 </select>
@@ -245,6 +227,7 @@ const VideoLibrary = () => {
               </div>
             )}
           </main>
+
         </div>
       </div>
       <Footer />
