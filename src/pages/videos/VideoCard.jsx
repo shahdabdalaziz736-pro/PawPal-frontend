@@ -1,7 +1,7 @@
 const API_BASE_URL = "http://localhost:8092";
 
 const VideoCard = ({ video, onClick }) => {
-  // video_id أو videoId (Spring Boot بيرجع camelCase)
+  // videoId من الـ API
   const videoId = video.videoId || video.video_id;
 
   // الصورة: thumbnail من الداتابيز أو thumbnail يوتيوب تلقائي
@@ -12,7 +12,7 @@ const VideoCard = ({ video, onClick }) => {
       : `${API_BASE_URL}/pawpal-uploads/${video.thumbnail}`;
   }
 
-  // channel_name أو channelName
+  // channelName من الـ API
   const channelName = video.channelName || video.channel_name;
 
   return (
@@ -20,7 +20,7 @@ const VideoCard = ({ video, onClick }) => {
       onClick={onClick}
       className="bg-[#F0EFEF] rounded-[16px] overflow-hidden cursor-pointer hover:shadow-lg transition-all duration-200"
     >
-      {/* Thumbnail - 16:9 ratio */}
+      {/* Thumbnail 16:9 */}
       <div className="relative w-full" style={{ paddingTop: "56.25%" }}>
         <img
           src={thumbnailUrl}

@@ -171,10 +171,17 @@ export const uploadVetImage = (vetId, formData) =>
 // تأكدي أن هذا السطر هو الوحيد الموجود في نهاية الملف تماماً
 export default API;
 
-// --- Video Endpoints ---
-export const getAllVideos = () => API.get("/videos");
 
-export const getVideosByType = (type) => API.get(`/videos/type/${type}`);
+// ============================================================
+// أضيفي السطور دي في نهاية ملف api.js
+// وشيلي أي video functions قديمة موجودة قبل كده
+// ============================================================
 
-// إذا كان هناك بحث أو فلترة خاصة بالفيديوهات من الباك إند:
-export const searchVideos = (params) => API.get("/videos/search", { params });
+export const getAllVideos = () =>
+  API.get(`/videos`);
+
+export const getVideosByCategory = (category) =>
+  API.get(`/videos/category/${category}`);
+
+export const searchVideos = (term) =>
+  API.get(`/videos/search?q=${encodeURIComponent(term)}`);
