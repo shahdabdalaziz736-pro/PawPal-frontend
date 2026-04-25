@@ -3,7 +3,7 @@ import { getCleanId } from "./api"; // استيراد الدالة من ملف a
 
 // جلب رابط الباك إند الأساسي من الـ env
 const API_BASE_URL =
-  import.meta.env.VITE_API_BASE_URL || "http://localhost:8092";
+import.meta.env.VITE_API_BASE_URL || "http://localhost:8092";
 
 // --- [Auth Services] (حاجتك - بدون تغيير) ---
 
@@ -254,3 +254,93 @@ export const postReview = async (providerId, reviewData) => {
     throw error.response?.data?.message || "Failed to add review";
   }
 };
+// <<<<<<< Updated upstream
+// =======
+// ================= [ SECTION: HEALTH / VETS ] =================
+
+// 1. جلب الدكاترة حسب القسم
+export const getVetsByCategory = (category) =>
+  API.get("/api/v1/providers", { params: { category } }).then(res => res.data);
+
+// 2. البحث الحر
+export const searchVets = (keyword) =>
+  API.get("/api/v1/providers/search", { params: { keyword } }).then(res => res.data);
+
+// 3. جلب الأعلى تقييماً
+export const getTopRatedVets = () =>
+  API.get("/api/v1/providers/top-rated").then(res => res.data);
+
+// 4. جلب تفاصيل دكتور واحد
+export const fetchVetDetails = (id) =>
+  API.get(`/api/v1/providers/${id}`).then(res => res.data);
+
+// 5. جلب مراجعات الدكتور
+// الباك بيرجع: [{ reviewer, comment, rating }]  ← VetReviewResponse.java
+export const fetchVetReviews = (id) =>
+  API.get(`/api/v1/providers/${id}/reviews`).then(res => res.data);
+
+// 6. إضافة مراجعة
+// الباك متوقع: { comment, rating } فقط — userEmail بيجي من SecurityContext (JWT)
+export const postVetReview = (vetId, reviewData) =>
+  API.post(`/api/v1/providers/${vetId}/reviews`, reviewData);
+
+// 7. رفع صورة
+export const uploadVetImage = (vetId, formData) =>
+  API.post(`/api/v1/providers/${vetId}/upload-image`, formData);
+
+export default API;
+
+
+export const fetchHealthProviderDetails = async (id) => {
+  try {
+    const data = await API.fetchVetDetails(id);
+    if (!data) return null;
+
+    return {
+      ...data,
+      profileImage: data.imagePath,
+      about: data.aboutMe,
+      title: data.specialization,
+      yearsOfExperience: data.experience,
+    };
+  } catch (error) {
+    console.error("Error fetching vet details:", error);
+    return null;
+  }
+};
+
+export const fetchHealthProviderReviews = async (id) => {
+  try {
+    const data = await API.fetchVetReviews(id);
+    return Array.isArray(data) ? data : [];
+  } catch (error) {
+    console.error("Error fetching vet reviews:", error);
+    return [];
+  }
+};
+
+
+
+export const bookHealthSession = async (data) => {
+  try {
+    const response = await API.bookVetSession(data);
+    return response.data;
+  } catch (error) {
+    throw error.response?.data?.message || "Booking failed";
+  }
+};
+
+
+export const postHealthReview = async (providerId, reviewData) => {
+  try {
+    const response = await API.postVetReview(providerId, {
+      rating: parseFloat(reviewData.rating),
+      comment: reviewData.comment,
+    });
+    return response.data;
+  } catch (error) {
+    throw error.response?.data?.message || "Failed to post review";
+  }
+};
+
+

@@ -13,6 +13,7 @@ const API = axios.create({
 
 // export const getCareProviderById = (id) => API.get(`/care-providers/${id}`);
 // Interceptor (كما هو بدون تغيير)
+
 API.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem("accessToken");
@@ -122,7 +123,52 @@ export const fetchProviderDetails = (id) =>
   API.get(`/care-providers/${id}`).then((res) => res.data);
 
 export const fetchProviderReviews = (id) =>
+// <<<<<<< Updated upstream
   API.get(`/care-providers/${id}/reviews`).then((res) => res.data || []);
+
+  // API.get(`/care-providers/${id}/reviews`).then(res => res.data || []);
+
+// ================= [ SECTION: HEALTH / VETS ] =================
+
+// 1. جلب الدكاترة حسب القسم (تم تعديل الاسم ليطابق Health.jsx)
+// الباكيند: @GetMapping -> /api/v1/providers?category=...
+export const getVetsByCategory = (category) => 
+    API.get("/api/v1/providers", { params: { category } }).then(res => res.data);
+
+
+export const bookVetSession = (data) =>
+  API.post("/api/v1/bookings/add", data);
+// 2. البحث الحر (Free Search)
+// الباكيند: @GetMapping("/search") -> /api/v1/providers/search?keyword=...
+export const searchVets = (keyword) => 
+    API.get("/api/v1/providers/search", { params: { keyword } }).then(res => res.data);
+
+// 3. جلب الدكاترة الأعلى تقييماً
+// الباكيند: @GetMapping("/top-rated") -> /api/v1/providers/top-rated
+export const getTopRatedVets = () => 
+    API.get("/api/v1/providers/top-rated").then(res => res.data);
+
+// 4. جلب تفاصيل دكتور واحد
+// الباكيند: @GetMapping("/{id}") -> /api/v1/providers/1
+export const fetchVetDetails = (id) => 
+    API.get(`/api/v1/providers/${getCleanId(id)}`).then(res => res.data);
+
+// 5. جلب مراجعات (Reviews) الدكتور
+// الباكيند: @GetMapping("/{vetId}/reviews") -> /api/v1/providers/1/reviews
+export const fetchVetReviews = (id) => 
+    API.get(`/api/v1/providers/${getCleanId(id)}/reviews`).then(res => res.data);
+
+// 6. إضافة مراجعة جديدة
+// الباكيند: @PostMapping("/{vetId}/reviews")
+export const postVetReview = (vetId, reviewData) => 
+    API.post(`/api/v1/providers/${getCleanId(vetId)}/reviews`, reviewData);
+
+// 7. رفع صورة الدكتور
+// الباكيند: @PostMapping("/{vetId}/upload-image")
+export const uploadVetImage = (vetId, formData) => 
+    API.post(`/api/v1/providers/${getCleanId(vetId)}/upload-image`, formData);
+
+// تأكدي أن هذا السطر هو الوحيد الموجود في نهاية الملف تماماً
 export default API;
 
 // --- Video Endpoints ---

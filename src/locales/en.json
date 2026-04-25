@@ -11,6 +11,27 @@
     "faq": "FAQ",
     "contact": "Contact"
   },
+  "health": {
+    "title": "Veterinarians",
+    "book_now": "Book Now",
+    "loading_profile": "Loading Doctor Profile...",
+    "about_me": "About Me",
+    "experience": "Years of Experience",
+    "services": "Medical Services",
+    "reviews": "Client Reviews",
+    "rate_doctor": "Rate Doctor",
+    "share_experience": "Share your experience...",
+    "your_name": "Your Name",
+    "submit_review": "Submit Review",
+    "no_reviews": "No reviews yet for this doctor.",
+    "booking_card_title": "Book",
+    "select_service": "Select Service",
+    "num_pets": "Number Of Pets",
+    "from_date": "From Date",
+    "to_date": "To Date",
+    "start_time": "Start Time",
+    "end_time": "End Time"
+  },
   "hero": {
     "line1": "Trusted sitters, caring Vets,",
     "line2": "And Everything Your Pet Needs,",

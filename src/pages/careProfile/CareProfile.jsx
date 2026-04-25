@@ -471,16 +471,7 @@ const CareProfile = () => {
               </div>
               <div className="flex items-center gap-1 text-sm font-bold bg-white px-3 py-1 rounded-full shadow-sm">
                 <Star size={16} className="text-yellow-400 fill-current" />
-                {/* <span>
-                  {provider?.rating || "5.0"} ( {reviews.length} Reviews )
-                </span> */}
-                {/* ==Jana========= */}
-                <span>
-                  {provider?.rating !== undefined && provider?.rating !== null
-                    ? Number(provider.rating).toFixed(1)
-                    : "0.0"}{" "}
-                  ( {reviews.length} Reviews )
-                </span>
+                <span>{provider?.rating || "5.0"} ( {reviews.length} Reviews )</span>
               </div>
             </div>
 
