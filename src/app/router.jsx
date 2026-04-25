@@ -14,8 +14,10 @@ import EditProfile from "../pages/profile/EditProfile";
 import { AddPet } from "../pages/profile/AddPet";
 import { Care } from "../pages/auth/Care";
 import CareProfile from "../pages/careProfile/CareProfile";
-import { Health } from "../pages/auth/Health";
-import HealthProfile from "../pages/health/HealthProfile";
+import VideoLibrary from "../pages/Videos/VideoLibrary";
+
+//Jana
+import PetDetails from "../pages/profile/PetDetails";
 
 const PrivateRoute = ({ children }) => {
   const { accessToken } = useContext(AuthContext);
@@ -33,27 +35,84 @@ export default function Router() {
         <Route path="/verify-otp" element={<VerifyOtp />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/oauth-success" element={<OAuthSuccess />} />
-
+        <Route path="/videos" element={<VideoLibrary />} />
         {/* المسارات المحمية */}
-        
-        {/* قسم الـ Care */}
-        <Route path="/care" element={<PrivateRoute><Care /></PrivateRoute>} />
-        <Route path="/care-profile/:id" element={<PrivateRoute><CareProfile /></PrivateRoute>} />
-
-        {/* قسم الـ Health */}
-        <Route path="/health" element={<PrivateRoute><Health /></PrivateRoute>} />
-        <Route path="/health-profile/:id" element={<PrivateRoute><HealthProfile /></PrivateRoute>} />
-
-        {/* الملف الشخصي والحيوانات الأليفة */}
-        <Route path="/profile" element={<PrivateRoute><Profile /></PrivateRoute>} />
-        <Route path="/profile/:id" element={<PrivateRoute><Profile /></PrivateRoute>} />
-        <Route path="/edit-profile" element={<PrivateRoute><EditProfile /></PrivateRoute>} />
-        <Route path="/add-pet" element={<PrivateRoute><AddPet /></PrivateRoute>} />
-        <Route path="/edit-pet/:id" element={<PrivateRoute><AddPet /></PrivateRoute>} />
-        
-        <Route path="/home" element={<PrivateRoute><LandingPage /></PrivateRoute>} />
-
-        {/* الـ Fallback */}
+        <Route
+          path="/care"
+          element={
+            <PrivateRoute>
+              <Care />
+            </PrivateRoute>
+          }
+        />
+        {/* الكود بتاعك بيبعت /care-profile/1 فعدلنا المسار هنا عشان يستقبله صح */}
+        <Route
+          path="/care-profile/:id"
+          element={
+            <PrivateRoute>
+              <CareProfile />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            <PrivateRoute>
+              <Profile />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/profile/:id"
+          element={
+            <PrivateRoute>
+              <Profile />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/edit-profile"
+          element={
+            <PrivateRoute>
+              <EditProfile />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/add-pet"
+          element={
+            <PrivateRoute>
+              <AddPet />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/edit-pet/:id"
+          element={
+            <PrivateRoute>
+              <AddPet />
+            </PrivateRoute>
+          }
+        />
+        ///==========Jana==========
+        {/* مسار صفحة تفاصيل الحيوان */}
+        <Route
+          path="/pet-details/:id"
+          element={
+            <PrivateRoute>
+              <PetDetails />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/home"
+          element={
+            <PrivateRoute>
+              <LandingPage />
+            </PrivateRoute>
+          }
+        />
+        {/* الـ Fallback مهم يفضل موجود بس بعد ما صلحنا المسار فوق */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

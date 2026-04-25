@@ -170,4 +170,11 @@ export const uploadVetImage = (vetId, formData) =>
 
 // تأكدي أن هذا السطر هو الوحيد الموجود في نهاية الملف تماماً
 export default API;
-// >>>>>>> Stashed changes
+
+// --- Video Endpoints ---
+export const getAllVideos = () => API.get("/videos");
+
+export const getVideosByType = (type) => API.get(`/videos/type/${type}`);
+
+// إذا كان هناك بحث أو فلترة خاصة بالفيديوهات من الباك إند:
+export const searchVideos = (params) => API.get("/videos/search", { params });
