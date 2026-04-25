@@ -1,55 +1,117 @@
-import React from 'react';
-import { useTranslation } from 'react-i18next';
-import heroImg from "../../assets/images/hero.png";
-import pawIcon from "../../assets/images/logo.svg";
+import { useState } from "react";
+import { Heart, Star } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 
-const Hero = () => {
-  const { t, i18n } = useTranslation();
-  const isRtl = i18n.language === 'ar';
+const SitterCard = ({ sitter }) => {
+  const navigate = useNavigate();
+  const [isFav, setIsFav] = useState(false);
+
+  const baseUrl =
+    import.meta.env.VITE_API_BASE_URL || "http://localhost:8092";
+
+  // ✅ دعم أكثر من شكل للـ id من الباك
+  const providerId =
+    sitter?.id ||
+    sitter?.providerId ||
+    sitter?.userId ||
+    null;
+
+  const name = sitter?.name || "Unknown";
+  const specialty = sitter?.title || "Care Provider";
+
+  const rating =
+    sitter?.rating !== undefined && sitter?.rating !== null
+      ? sitter.rating
+      : 0.0;
+
+  const rawImagePath =
+    sitter?.profileImageUrl ||
+    sitter?.profileImage ||
+    sitter?.image;
+
+  const profileImg = rawImagePath
+    ? rawImagePath.startsWith("http")
+      ? rawImagePath
+      : `${baseUrl}${
+          rawImagePath.startsWith("/") ? "" : "/"
+        }${rawImagePath}`
+    : null;
+
+  // ✅ دالة موحدة للانتقال
+  const goToProfile = () => {
+    if (providerId) {
+      navigate(`/care-profile/${providerId}`);
+    } else {
+      console.error("Provider ID is missing!");
+    }
+  };
 
   return (
-    <main className="flex-1 flex flex-col lg:flex-row items-center w-full relative overflow-hidden min-h-[85vh]">
-      
-      {/* Content Area - يظهر يميناً في العربي بفضل dir الأصلي */}
-      <div className="w-full lg:w-[55%] px-6 md:px-16 lg:px-24 py-12 lg:py-0 z-10">
-        <div className="max-w-[800px] w-full">
-          <div className="flex items-center gap-6 mb-8">
-            <h1 className="text-[clamp(32px,5.5vw,65px)] font-bold text-[#363636] leading-[1.1] text-start">
-              {t('hero.line1')} <br />
-              {t('hero.line2')} <br />
-              <span className="text-[#78a19b]">{t('hero.line3')}</span>
-            </h1>
-            {/* تكبير لوجو المخالب مع الحفاظ على مكانه */}
-            <img 
-              src={pawIcon} 
-              alt="Paw" 
-              className={`w-[110px] md:w-[clamp(110px,8vw,150px)] opacity-80 hidden sm:block object-contain ${isRtl ? '-rotate-12' : 'rotate-12'}`} 
-            />
-          </div>
+    <div
+      onClick={goToProfile}
+      className="bg-[#D9D9D9] rounded-[30px] p-6 relative flex flex-col items-center w-full max-w-[260px] shadow-sm transition-all duration-300 hover:scale-[1.02] cursor-pointer group h-full"
+    >
+      <div
+        className="absolute top-4 right-5 z-10 cursor-pointer"
+        onClick={(e) => {
+          e.stopPropagation();
+          setIsFav(!isFav);
+        }}
+      >
+        <Heart
+          size={18}
+          className={
+            isFav
+              ? "fill-[#FF4D4D] text-[#FF4D4D]"
+              : "text-[#363636]"
+          }
+        />
+      </div>
 
-          {/* زيادة عرض الزرار */}
-          <button className="w-full sm:w-[550px] lg:w-[600px] h-[80px] bg-[#434D4B] text-white text-[24px] rounded-3xl font-bold shadow-xl hover:bg-[#353d3b] transition-all">
-            {t('hero.learn_more')}
-          </button>
+      <div className="w-[100px] h-[55px] mb-4 overflow-hidden rounded-[12px] bg-gray-400">
+        <img
+          src={profileImg}
+          alt={name}
+          className="w-full h-full object-cover"
+          onError={(e) => {
+            e.target.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(
+              name
+            )}&background=434D4B&color=fff`;
+          }}
+        />
+      </div>
+
+      <h3 className="text-[18px] font-bold text-[#363636] mb-3 text-center">
+        {name}
+      </h3>
+
+      <div className="flex items-center justify-center gap-4 w-full mb-6">
+        <span className="text-[12px] text-[#363636] font-medium">
+          {specialty}
+        </span>
+
+        <div className="flex items-center gap-1">
+          <Star
+            size={14}
+            className="text-[#FFB800] fill-[#FFB800]"
+          />
+          <span className="text-[12px] text-[#363636] font-medium">
+            ({Number(rating).toFixed(1)})
+          </span>
         </div>
       </div>
 
-      {/* Image Area - يظهر يساراً في العربي بفضل dir الأصلي */}
-      <div className="w-full lg:w-[45%] flex relative mt-10 lg:mt-0 h-full justify-end">
-        <div className={`absolute w-[45vw] h-[45vw] bg-[#b29ec7] rounded-full opacity-10 blur-[8vw] -z-10 
-          ${isRtl ? 'left-[-15%]' : 'right-[-15%]'}`}></div>
-        
-        {/* تكبير صورة الهيرو بكتير (h-screen تقريباً) مع الحفاظ على مكانها */}
-        <img
-          src={heroImg}
-          alt="Pets"
-          className={`h-[clamp(65vh,95vh,115vh)] w-auto object-contain drop-shadow-2xl transition-all duration-500
-            ${isRtl ? 'scale-x-[-1] lg:-ml-28' : 'lg:-mr-28'}`} 
-          style={{ maxWidth: 'none' }} 
-        />
-      </div>
-    </main>
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+          goToProfile();
+        }}
+        className="w-full py-2.5 bg-[#434D4B] text-white rounded-[12px] font-bold text-[14px] hover:bg-[#353d3b] transition-all active:scale-95 mt-auto"
+      >
+        View Profile
+      </button>
+    </div>
   );
 };
 
-export default Hero;
+export default SitterCard;
