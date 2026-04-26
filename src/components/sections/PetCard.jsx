@@ -1,10 +1,12 @@
 import React from "react";
 import { Edit3, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { useNavigate } from "react-router-dom"; // استيراد useNavigate
 import PawIconPath from "../../assets/images/logo.svg"; 
 
 const PetCard = ({ pet, onEdit, onDelete }) => {
   const { t, i18n } = useTranslation();
+  const navigate = useNavigate(); // تعريف navigate
   const isRtl = i18n.language === "ar";
   const petId = pet.id || pet.petId;
 
@@ -18,8 +20,11 @@ const PetCard = ({ pet, onEdit, onDelete }) => {
   };
 
   return (
-    /* الكارت الخارجي واخد Rounded-xl (أو 24px) حسب فيجما */
-    <div className="w-full max-w-[208px] h-[256px] relative bg-[#CCCCCC] rounded-[20px] shadow-sm group transition-all hover:shadow-md overflow-hidden border border-gray-200">
+    /* أضفت هنا cursor-pointer و onClick للتوجيه لصفحة التفاصيل */
+    <div 
+      onClick={() => navigate(`/pet-details/${petId}`)}
+      className="w-full max-w-[208px] h-[256px] relative bg-[#CCCCCC] rounded-[20px] shadow-sm group transition-all hover:shadow-md overflow-hidden border border-gray-200 cursor-pointer"
+    >
       
       {/* منطقة الصورة - واخدة rounded-xl وكامل العرض ومكانها فوق */}
       <div className="w-full h-[144px] left-0 top-0 absolute overflow-hidden rounded-[20px] bg-[#F5F5F5] flex items-center justify-center border-b border-gray-100">
@@ -42,7 +47,7 @@ const PetCard = ({ pet, onEdit, onDelete }) => {
           <button
             onClick={(e) => { 
               e.preventDefault();
-              e.stopPropagation(); 
+              e.stopPropagation(); // منع الانتقال لصفحة التفاصيل عند الحذف
               onDelete(petId); 
             }}
             className="p-1.5 bg-white/90 hover:bg-red-500 hover:text-white rounded-full text-red-500 transition-all shadow-sm"
@@ -66,11 +71,11 @@ const PetCard = ({ pet, onEdit, onDelete }) => {
         </p>
       </div>
 
-      {/* زرار التعديل - وضعته في زاوية الجزء الرمادي ليكون عملياً */}
+      {/* زرار التعديل */}
       <button
         onClick={(e) => {
           e.preventDefault();
-          e.stopPropagation();
+          e.stopPropagation(); // منع الانتقال لصفحة التفاصيل عند التعديل
           onEdit(petId);
         }}
         className={`absolute bottom-4 ${isRtl ? 'left-4' : 'right-4'} text-[#434D4B] hover:scale-110 transition-transform p-2.5 bg-white/20 rounded-full hover:bg-white/40 shrink-0`}

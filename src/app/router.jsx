@@ -10,12 +10,18 @@ import VerifyOtp from "../pages/auth/VerifyOtp";
 import ResetPassword from "../pages/auth/ResetPassword";
 import OAuthSuccess from "../pages/auth/OAuthSuccess";
 import Profile from "../pages/profile/Profile";
+
 import EditProfile from "../pages/profile/EditProfile";
 import { AddPet } from "../pages/profile/AddPet";
 import { Care } from "../pages/auth/Care";
 import CareProfile from "../pages/careProfile/CareProfile";
 import { Health } from "../pages/auth/Health";
 import HealthProfile from "../pages/health/HealthProfile";
+import VideoLibrary from "../pages/Videos/VideoLibrary";
+import Market from "../pages/market/Market";
+
+//Jana
+import PetDetails from "../pages/profile/PetDetails";
 
 const PrivateRoute = ({ children }) => {
   const { accessToken } = useContext(AuthContext);
@@ -33,6 +39,11 @@ export default function Router() {
         <Route path="/verify-otp" element={<VerifyOtp />} />
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/oauth-success" element={<OAuthSuccess />} />
+        <Route path="/videos" element={<VideoLibrary />} />
+        <Route path="/market" element={<Market />} />
+        
+        {/* إضافة مسار الـ shop ليوجه للماركت تلقائياً لضمان عدم حدوث خطأ */}
+        <Route path="/shop" element={<Navigate to="/market" replace />} />
 
         {/* المسارات المحمية */}
         
@@ -50,8 +61,25 @@ export default function Router() {
         <Route path="/edit-profile" element={<PrivateRoute><EditProfile /></PrivateRoute>} />
         <Route path="/add-pet" element={<PrivateRoute><AddPet /></PrivateRoute>} />
         <Route path="/edit-pet/:id" element={<PrivateRoute><AddPet /></PrivateRoute>} />
-        
-        <Route path="/home" element={<PrivateRoute><LandingPage /></PrivateRoute>} />
+
+        ///==========Jana==========
+        {/* مسار صفحة تفاصيل الحيوان */}
+        <Route
+          path="/pet-details/:id"
+          element={
+            <PrivateRoute>
+              <PetDetails />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/home"
+          element={
+            <PrivateRoute>
+              <LandingPage />
+            </PrivateRoute>
+          }
+        />
 
         {/* الـ Fallback */}
         <Route path="*" element={<Navigate to="/" replace />} />

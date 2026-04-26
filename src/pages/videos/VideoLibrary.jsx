@@ -45,9 +45,7 @@ const VideoLibrary = () => {
         const title = (v.title || "").toLowerCase();
         const channel = (v.channelName || v.channel_name || "").toLowerCase();
         const cat = (v.category || "").toLowerCase();
-        return (
-          title.includes(term) || channel.includes(term) || cat.includes(term)
-        );
+        return title.includes(term) || channel.includes(term) || cat.includes(term);
       });
     }
 
@@ -97,7 +95,7 @@ const VideoLibrary = () => {
     setFn(
       currentArray.includes(value)
         ? currentArray.filter((v) => v !== value)
-        : [...currentArray, value],
+        : [...currentArray, value]
     );
   };
 
@@ -107,7 +105,7 @@ const VideoLibrary = () => {
       window.open(
         `https://www.youtube.com/watch?v=${videoId}`,
         "_blank",
-        "noopener,noreferrer",
+        "noopener,noreferrer"
       );
     }
   };
@@ -116,26 +114,21 @@ const VideoLibrary = () => {
     <div className="flex flex-col min-h-screen bg-white font-sans overflow-x-hidden">
       <div className="w-full px-4 md:px-8 min-h-[100vh] flex flex-col">
         <div className="flex flex-col md:flex-row gap-6 pt-10 items-start">
+
           {/* Sidebar */}
           <aside className="w-full md:w-[280px] shrink-0 md:sticky md:top-10 h-fit">
             <div className="bg-[#FCFAFA] rounded-[24px] border border-gray-100 shadow-sm p-5">
+
               <FilterGroup title="Pet" isOpenDefault={true}>
                 {["Dog", "Cat"].map((item) => (
-                  <label
-                    key={item}
-                    className="flex items-center gap-3 cursor-pointer py-1.5"
-                  >
+                  <label key={item} className="flex items-center gap-3 cursor-pointer py-1.5">
                     <input
                       type="checkbox"
                       checked={selectedPet.includes(item)}
-                      onChange={() =>
-                        handleFilterToggle(item, selectedPet, setSelectedPet)
-                      }
+                      onChange={() => handleFilterToggle(item, selectedPet, setSelectedPet)}
                       className="w-5 h-5 accent-[#B59ECC] rounded border-gray-300"
                     />
-                    <span
-                      className={`text-[14px] ${selectedPet.includes(item) ? "text-[#B59ECC] font-bold" : "text-[#363636]"}`}
-                    >
+                    <span className={`text-[14px] ${selectedPet.includes(item) ? "text-[#B59ECC] font-bold" : "text-[#363636]"}`}>
                       {item}
                     </span>
                   </label>
@@ -145,32 +138,15 @@ const VideoLibrary = () => {
               <hr className="border-gray-100 my-2" />
 
               <FilterGroup title="Category" isOpenDefault={true}>
-                {[
-                  "Training",
-                  "Grooming",
-                  "Health",
-                  "Nutrition",
-                  "General Tips",
-                ].map((item) => (
-                  <label
-                    key={item}
-                    className="flex items-center gap-3 cursor-pointer py-1.5"
-                  >
+                {["Training", "Grooming", "Health", "Nutrition", "General Tips"].map((item) => (
+                  <label key={item} className="flex items-center gap-3 cursor-pointer py-1.5">
                     <input
                       type="checkbox"
                       checked={selectedCategory.includes(item)}
-                      onChange={() =>
-                        handleFilterToggle(
-                          item,
-                          selectedCategory,
-                          setSelectedCategory,
-                        )
-                      }
+                      onChange={() => handleFilterToggle(item, selectedCategory, setSelectedCategory)}
                       className="w-5 h-5 accent-[#B59ECC] rounded border-gray-300"
                     />
-                    <span
-                      className={`text-[14px] ${selectedCategory.includes(item) ? "text-[#B59ECC] font-bold" : "text-[#363636]"}`}
-                    >
+                    <span className={`text-[14px] ${selectedCategory.includes(item) ? "text-[#B59ECC] font-bold" : "text-[#363636]"}`}>
                       {item}
                     </span>
                   </label>
@@ -181,30 +157,20 @@ const VideoLibrary = () => {
 
               <FilterGroup title="Language" isOpenDefault={true}>
                 {["Arabic", "English"].map((item) => (
-                  <label
-                    key={item}
-                    className="flex items-center gap-3 cursor-pointer py-1.5"
-                  >
+                  <label key={item} className="flex items-center gap-3 cursor-pointer py-1.5">
                     <input
                       type="checkbox"
                       checked={selectedLanguage.includes(item)}
-                      onChange={() =>
-                        handleFilterToggle(
-                          item,
-                          selectedLanguage,
-                          setSelectedLanguage,
-                        )
-                      }
+                      onChange={() => handleFilterToggle(item, selectedLanguage, setSelectedLanguage)}
                       className="w-5 h-5 accent-[#B59ECC] rounded border-gray-300"
                     />
-                    <span
-                      className={`text-[14px] ${selectedLanguage.includes(item) ? "text-[#B59ECC] font-bold" : "text-[#363636]"}`}
-                    >
+                    <span className={`text-[14px] ${selectedLanguage.includes(item) ? "text-[#B59ECC] font-bold" : "text-[#363636]"}`}>
                       {item}
                     </span>
                   </label>
                 ))}
               </FilterGroup>
+
             </div>
           </aside>
 
@@ -214,10 +180,7 @@ const VideoLibrary = () => {
             {/* Search & Sort */}
             <div className="flex flex-col sm:flex-row gap-3 mb-6">
               <div className="relative w-full sm:w-[68%]">
-                <Search
-                  className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400"
-                  size={18}
-                />
+                <Search className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
                 <input
                   type="text"
                   placeholder="Search for videos, categories..."
@@ -236,10 +199,7 @@ const VideoLibrary = () => {
                   <option value="newest">Newest First</option>
                   <option value="oldest">Oldest First</option>
                 </select>
-                <ChevronDown
-                  className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
-                  size={16}
-                />
+                <ChevronDown className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none" size={16} />
               </div>
             </div>
 
@@ -286,11 +246,10 @@ const FilterGroup = ({ title, children, isOpenDefault = false }) => {
         <span className="text-[15px] font-bold text-[#363636] group-hover:text-[#B59ECC] transition-colors">
           {title}
         </span>
-        {isOpen ? (
-          <ChevronUp size={16} className="text-[#B59ECC]" />
-        ) : (
-          <ChevronDown size={16} className="text-gray-400" />
-        )}
+        {isOpen
+          ? <ChevronUp size={16} className="text-[#B59ECC]" />
+          : <ChevronDown size={16} className="text-gray-400" />
+        }
       </div>
       {isOpen && (
         <div className="flex flex-col pb-3 animate-in fade-in duration-300">

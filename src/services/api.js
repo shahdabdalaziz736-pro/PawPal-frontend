@@ -126,6 +126,8 @@ export const fetchProviderReviews = (id) =>
 // <<<<<<< Updated upstream
   API.get(`/care-providers/${id}/reviews`).then((res) => res.data || []);
 
+ 
+
   // API.get(`/care-providers/${id}/reviews`).then(res => res.data || []);
 
 // ================= [ SECTION: HEALTH / VETS ] =================
@@ -167,7 +169,18 @@ export const postVetReview = (vetId, reviewData) =>
 // الباكيند: @PostMapping("/{vetId}/upload-image")
 export const uploadVetImage = (vetId, formData) => 
     API.post(`/api/v1/providers/${getCleanId(vetId)}/upload-image`, formData);
+// ============================================================
+// أضيفي السطور دي في نهاية ملف api.js
+// وشيلي أي video functions قديمة موجودة قبل كده
+// ============================================================
 
-// تأكدي أن هذا السطر هو الوحيد الموجود في نهاية الملف تماماً
+export const getAllVideos = () =>
+  API.get(`/videos`);
+
+export const getVideosByCategory = (category) =>
+  API.get(`/videos/category/${category}`);
+
+export const searchVideos = (term) =>
+  API.get(`/videos/search?q=${encodeURIComponent(term)}`);
 export default API;
-// >>>>>>> Stashed changes
+
