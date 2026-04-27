@@ -3,7 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { marketService } from '../../services/marketService';
 import Footer from '../../components/layout/Footer';
 
-// 1. تعريف الـ DetailItem Component (ده اللي كان ناقص)
+// 1. تعريف الـ DetailItem Component
 const DetailItem = ({ label, value, color = "text-gray-500" }) => (
   <div className="flex flex-col gap-1">
     <span className="text-gray-400 text-sm font-bold uppercase tracking-wider">{label}</span>
@@ -18,22 +18,41 @@ const ProductDetails = () => {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('details');
   const [quantity, setQuantity] = useState(1);
+  const [isFavorite, setIsFavorite] = useState(false); // State للمفضلة
+
+  // 2. Logic المفضلة الموحد
+  const handleToggleFavorite = async () => {
+    try {
+      const idToSend = product.itemId || product.id || id; 
+      
+      if (isFavorite) {
+        await marketService.removeFromFavorites(idToSend);
+        setIsFavorite(false);
+      } else {
+        await marketService.addToFavorites(idToSend);
+        setIsFavorite(true);
+        alert("Added to favorites! ❤️");
+      }
+    } catch (error) {
+      console.error("Error toggling favorite:", error);
+      alert("Please login to manage your favorites.");
+    }
+  };
 
   useEffect(() => {
     const fetchProductData = async () => {
       try {
         setLoading(true);
-        if (!id) throw new Error("No product ID found in URL");
+        if (!id) throw new Error("No product ID found");
 
         const response = await marketService.getProductById(id);
         
         if (response && response.data) {
           setProduct(response.data);
-        } else {
-          setProduct(null);
+          // تقدري هنا تضيفي check لو المنتج أصلاً في المفضلة لو الباك إند بيدعم ده
         }
       } catch (error) {
-        console.error("The error is here:", error.response?.status, error.message);
+        console.error("Fetch Error:", error.message);
         setProduct(null);
       } finally {
         setLoading(false);
@@ -76,19 +95,24 @@ const ProductDetails = () => {
                     src={product.imageUrl || 'https://via.placeholder.com/100?text=Pet'} 
                     alt="thumb" 
                     className="w-full h-full object-contain mix-blend-multiply" 
-                    onError={(e) => { e.target.src = 'https://via.placeholder.com/100?text=No+Image' }}
                   />
                 </div>
               ))}
             </div>
             
             <div className="w-full md:w-[450px] h-[300px] md:h-[400px] bg-[#78a19b]/40 rounded-[30px] flex items-center justify-center p-8 md:p-12 relative shadow-inner">
-              <button className="absolute top-6 right-6 text-gray-500 text-2xl hover:text-red-500 transition-colors">♡</button>
+              {/* زر القلب المربوط بالـ Logic */}
+              <button 
+                onClick={handleToggleFavorite}
+                className={`absolute top-6 right-6 text-3xl transition-all hover:scale-125 ${isFavorite ? 'text-red-500' : 'text-white drop-shadow-md'}`}
+              >
+                {isFavorite ? '❤️' : '♡'}
+              </button>
+              
               <img 
                 src={product.imageUrl || 'https://via.placeholder.com/400?text=No+Image'} 
                 alt={product.name} 
                 className="max-h-full max-w-full object-contain mix-blend-multiply drop-shadow-2xl"
-                onError={(e) => { e.target.src = 'https://via.placeholder.com/400?text=No+Image' }}
               />
             </div>
           </div>
@@ -109,9 +133,9 @@ const ProductDetails = () => {
             <div className="flex items-center gap-6 mb-10">
               <span className="font-bold text-gray-700">Quantity:</span>
               <div className="flex items-center gap-5 bg-gray-50 px-6 py-2.5 rounded-full border border-gray-100 shadow-sm">
-                <button onClick={() => setQuantity(q => Math.max(1, q-1))} className="text-xl font-bold text-gray-400 hover:text-black transition-colors">⊖</button>
+                <button onClick={() => setQuantity(q => Math.max(1, q-1))} className="text-xl font-bold text-gray-400 hover:text-black">⊖</button>
                 <span className="font-bold text-lg min-w-[24px] text-center">{quantity < 10 ? `0${quantity}` : quantity}</span>
-                <button onClick={() => setQuantity(q => q+1)} className="text-xl font-bold text-gray-400 hover:text-black transition-colors">⊕</button>
+                <button onClick={() => setQuantity(q => q+1)} className="text-xl font-bold text-gray-400 hover:text-black">⊕</button>
               </div>
             </div>
 
@@ -119,7 +143,10 @@ const ProductDetails = () => {
               <button className="flex-1 bg-[#4A4A4A] text-white py-4 rounded-2xl font-bold text-lg hover:bg-black transition-all shadow-lg active:scale-95">
                 Buy Now
               </button>
-              <button className="bg-[#78a19b]/20 p-4 rounded-2xl text-2xl text-[#78a19b] hover:bg-[#78a19b] hover:text-white transition-all">
+              <button 
+                onClick={() => alert("Added to Cart!")}
+                className="bg-[#78a19b]/20 p-4 rounded-2xl text-2xl text-[#78a19b] hover:bg-[#78a19b] hover:text-white transition-all"
+              >
                 🛒
               </button>
             </div>
@@ -131,13 +158,13 @@ const ProductDetails = () => {
           <div className="flex border-b border-gray-100 mb-10 overflow-x-auto scrollbar-hide">
             <button 
               onClick={() => setActiveTab('details')} 
-              className={`px-10 py-4 font-bold text-lg transition-all whitespace-nowrap ${activeTab === 'details' ? 'text-[#363636] border-b-4 border-[#B6A6D3]' : 'text-gray-300 hover:text-gray-400'}`}
+              className={`px-10 py-4 font-bold text-lg transition-all whitespace-nowrap ${activeTab === 'details' ? 'text-[#363636] border-b-4 border-[#78a19b]' : 'text-gray-300 hover:text-gray-400'}`}
             >
               Product Details
             </button>
             <button 
               onClick={() => setActiveTab('reviews')} 
-              className={`px-10 py-4 font-bold text-lg transition-all whitespace-nowrap ${activeTab === 'reviews' ? 'text-[#363636] border-b-4 border-[#B6A6D3]' : 'text-gray-300 hover:text-gray-400'}`}
+              className={`px-10 py-4 font-bold text-lg transition-all whitespace-nowrap ${activeTab === 'reviews' ? 'text-[#363636] border-b-4 border-[#78a19b]' : 'text-gray-300 hover:text-gray-400'}`}
             >
               Reviews ({product.reviews?.length || 0})
             </button>
@@ -156,7 +183,7 @@ const ProductDetails = () => {
                 
                 <div className="max-w-4xl">
                   <h3 className="text-2xl font-bold text-[#363636] mb-5 flex items-center gap-3">
-                    <span className="w-2 h-8 bg-[#B6A6D3] rounded-full inline-block"></span>
+                    <span className="w-2 h-8 bg-[#78a19b] rounded-full inline-block"></span>
                     Description
                   </h3>
                   <p className="text-gray-500 leading-relaxed text-lg italic bg-white p-2">
@@ -168,12 +195,11 @@ const ProductDetails = () => {
               <div className="animate-fadeIn grid grid-cols-1 md:grid-cols-2 gap-6">
                 {product.reviews && product.reviews.length > 0 ? (
                   product.reviews.map((rev, i) => (
-                    <div key={i} className="flex gap-5 p-6 bg-white border border-gray-100 rounded-[30px] shadow-sm hover:shadow-md transition-shadow">
-                      <div className="w-14 h-14 bg-[#B6A6D3]/20 rounded-full flex items-center justify-center shrink-0 overflow-hidden">
+                    <div key={i} className="flex gap-5 p-6 bg-white border border-gray-100 rounded-[30px] shadow-sm hover:shadow-md">
+                      <div className="w-14 h-14 bg-[#78a19b]/20 rounded-full flex items-center justify-center shrink-0 overflow-hidden">
                         <img 
-                          src={`https://ui-avatars.com/api/?name=${rev.userName || 'User'}&background=B6A6D3&color=fff&bold=true`} 
+                          src={`https://ui-avatars.com/api/?name=${rev.userName || 'User'}&background=78a19b&color=fff&bold=true`} 
                           alt="user" 
-                          className="w-full h-full object-cover"
                         />
                       </div>
                       <div>
@@ -200,4 +226,4 @@ const ProductDetails = () => {
   );
 }
 
-export default ProductDetails; 
+export default ProductDetails;

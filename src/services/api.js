@@ -179,17 +179,17 @@ export const getVideosByType = (type) => API.get(`/videos/type/${type}`);
 // إذا كان هناك بحث أو فلترة خاصة بالفيديوهات من الباك إند:
 export const searchVideos = (params) => API.get("/videos/search", { params });
 
-// في ملف services/api.js أو marketService.js
+// Interceptor لإضافة التوكن تلقائياً في كل طلب
+API.interceptors.request.use((config) => {
+  const token = localStorage.getItem("accessToken");
+  if (token) config.headers.Authorization = `Bearer ${token.trim()}`;
+  return config;
+});
 
-// 1. جلب مفضلات المنتجات
+// دوال المفضلات العامة (تستخدم الـ Paths اللي في الـ Controller بتاعك)
+export const getFavoriteProviders = () => API.get("/favourites/providers");
+export const getFavoriteVets = () => API.get("/favourites/vets");
 export const getFavoriteProducts = () => API.get("/favourites/products");
 
-// 2. جلب مفضلات مقدمي الرعاية (Care Providers)
-export const getFavoriteProviders = () => API.get("/favourites/providers");
-
-// 3. جلب مفضلات الأطباء (Vets)
-export const getFavoriteVets = () => API.get("/favourites/vets");
-
-// 4. حذف من المفضلة 
-// بياخد النوع (PRODUCT أو PROVIDER أو VET) والـ ID
-export const removeFromFavorites = (type, id) => API.delete(`/favourites/${type}/${id}`);
+// دالة الحذف الموحدة
+export const removeFromFavorites = (type, itemId) => API.delete(`/favourites/${type}/${itemId}`);
