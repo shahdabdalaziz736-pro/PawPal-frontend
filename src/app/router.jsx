@@ -15,8 +15,9 @@ import { AddPet } from "../pages/profile/AddPet";
 import { Care } from "../pages/auth/Care";
 import CareProfile from "../pages/careProfile/CareProfile";
 import VideoLibrary from "../pages/Videos/VideoLibrary";
-
-//Jana
+import ProductDetails from "../pages/market/ProductDetails";
+import Market from "../pages/market/Market"; 
+import Favorites from "../pages/Favorites/Favorites"; 
 import PetDetails from "../pages/profile/PetDetails";
 
 const PrivateRoute = ({ children }) => {
@@ -28,7 +29,7 @@ export default function Router() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* المسارات العامة */}
+        {/* --- المسارات العامة (Public) --- */}
         <Route path="/" element={<LandingPage />} />
         <Route path="/signin" element={<SignIn />} />
         <Route path="/signup" element={<SignUp />} />
@@ -36,83 +37,30 @@ export default function Router() {
         <Route path="/reset-password" element={<ResetPassword />} />
         <Route path="/oauth-success" element={<OAuthSuccess />} />
         <Route path="/videos" element={<VideoLibrary />} />
-        {/* المسارات المحمية */}
-        <Route
-          path="/care"
-          element={
-            <PrivateRoute>
-              <Care />
-            </PrivateRoute>
-          }
-        />
-        {/* الكود بتاعك بيبعت /care-profile/1 فعدلنا المسار هنا عشان يستقبله صح */}
-        <Route
-          path="/care-profile/:id"
-          element={
-            <PrivateRoute>
-              <CareProfile />
-            </PrivateRoute>
-          }
-        />
-        <Route
-          path="/profile"
-          element={
-            <PrivateRoute>
-              <Profile />
-            </PrivateRoute>
-          }
-        />
-        <Route
-          path="/profile/:id"
-          element={
-            <PrivateRoute>
-              <Profile />
-            </PrivateRoute>
-          }
-        />
-        <Route
-          path="/edit-profile"
-          element={
-            <PrivateRoute>
-              <EditProfile />
-            </PrivateRoute>
-          }
-        />
-        <Route
-          path="/add-pet"
-          element={
-            <PrivateRoute>
-              <AddPet />
-            </PrivateRoute>
-          }
-        />
-        <Route
-          path="/edit-pet/:id"
-          element={
-            <PrivateRoute>
-              <AddPet />
-            </PrivateRoute>
-          }
-        />
-        ///==========Jana==========
-        {/* مسار صفحة تفاصيل الحيوان */}
-        <Route
-          path="/pet-details/:id"
-          element={
-            <PrivateRoute>
-              <PetDetails />
-            </PrivateRoute>
-          }
-        />
-        <Route
-          path="/home"
-          element={
-            <PrivateRoute>
-              <LandingPage />
-            </PrivateRoute>
-          }
-        />
-        {/* الـ Fallback مهم يفضل موجود بس بعد ما صلحنا المسار فوق */}
+        <Route path="/market" element={<Market />} />
+
+        {/* --- المسارات المحمية (Protected) --- */}
+        
+        {/* المفضلة */}
+        <Route path="/favorites" element={<PrivateRoute><Favorites /></PrivateRoute>} />
+
+        {/* خدمات الرعاية */}
+        <Route path="/care" element={<PrivateRoute><Care /></PrivateRoute>} />
+        <Route path="/care-profile/:id" element={<PrivateRoute><CareProfile /></PrivateRoute>} />
+
+        {/* الملف الشخصي والحيوانات */}
+        <Route path="/profile" element={<PrivateRoute><Profile /></PrivateRoute>} />
+        <Route path="/profile/:id" element={<PrivateRoute><Profile /></PrivateRoute>} />
+        <Route path="/edit-profile" element={<PrivateRoute><EditProfile /></PrivateRoute>} />
+        <Route path="/add-pet" element={<PrivateRoute><AddPet /></PrivateRoute>} />
+        <Route path="/edit-pet/:id" element={<PrivateRoute><AddPet /></PrivateRoute>} />
+        <Route path="/pet-details/:id" element={<PrivateRoute><PetDetails /></PrivateRoute>} />
+
+        {/* الماركت وتفاصيل المنتج */}
+        <Route path="/home" element={<PrivateRoute><LandingPage /></PrivateRoute>} />
+        <Route path="/product/:id" element={<PrivateRoute><ProductDetails /></PrivateRoute>} />
+
+        {/* Fallback - لو كتب لينك غلط يرجعه للرئيسية */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

@@ -3,6 +3,14 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { marketService } from '../../services/marketService';
 import Footer from '../../components/layout/Footer';
 
+// 1. تعريف الـ DetailItem Component (ده اللي كان ناقص)
+const DetailItem = ({ label, value, color = "text-gray-500" }) => (
+  <div className="flex flex-col gap-1">
+    <span className="text-gray-400 text-sm font-bold uppercase tracking-wider">{label}</span>
+    <span className={`font-bold text-lg ${color}`}>{value || 'N/A'}</span>
+  </div>
+);
+
 const ProductDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
@@ -11,34 +19,29 @@ const ProductDetails = () => {
   const [activeTab, setActiveTab] = useState('details');
   const [quantity, setQuantity] = useState(1);
 
- useEffect(() => {
-  const fetchProductData = async () => {
-    try {
-      setLoading(true);
-      // التأكد من أن الـ ID موجود فعلاً قبل الطلب
-      if (!id) throw new Error("No product ID found in URL");
+  useEffect(() => {
+    const fetchProductData = async () => {
+      try {
+        setLoading(true);
+        if (!id) throw new Error("No product ID found in URL");
 
-      const response = await marketService.getProductById(id);
-      
-      // Axios بيحط البيانات جوه .data 
-      // ولو الباك إند بيرجع كائن، يبقى هو ده المنتج
-      if (response && response.data) {
-        setProduct(response.data);
-      } else {
-        console.warn("Backend returned empty data");
+        const response = await marketService.getProductById(id);
+        
+        if (response && response.data) {
+          setProduct(response.data);
+        } else {
+          setProduct(null);
+        }
+      } catch (error) {
+        console.error("The error is here:", error.response?.status, error.message);
         setProduct(null);
+      } finally {
+        setLoading(false);
       }
-    } catch (error) {
-      // شوفي الـ Console هنا هيقولك إيه بالظبط (404 ولا 405 ولا 500)
-      console.error("The error is here:", error.response?.status, error.message);
-      setProduct(null);
-    } finally {
-      setLoading(false);
-    }
-  };
+    };
 
-  fetchProductData();
-}, [id]);
+    fetchProductData();
+  }, [id]);
 
   if (loading) return (
     <div className="flex flex-col items-center justify-center py-40 bg-white">
@@ -195,13 +198,6 @@ const ProductDetails = () => {
       <Footer />
     </div>
   );
-};
+}
 
-const DetailItem = ({ label, value, color = "text-gray-500" }) => (
-  <div className="flex justify-between items-center border-b border-gray-100 pb-3">
-    <span className="font-bold text-gray-700">{label}</span>
-    <span className={`${color} font-medium`}>{value || 'N/A'}</span>
-  </div>
-);
-
-export default ProductDetails;
+export default ProductDetails; 

@@ -178,3 +178,18 @@ export const getVideosByType = (type) => API.get(`/videos/type/${type}`);
 
 // إذا كان هناك بحث أو فلترة خاصة بالفيديوهات من الباك إند:
 export const searchVideos = (params) => API.get("/videos/search", { params });
+
+// في ملف services/api.js أو marketService.js
+
+// 1. جلب مفضلات المنتجات
+export const getFavoriteProducts = () => API.get("/favourites/products");
+
+// 2. جلب مفضلات مقدمي الرعاية (Care Providers)
+export const getFavoriteProviders = () => API.get("/favourites/providers");
+
+// 3. جلب مفضلات الأطباء (Vets)
+export const getFavoriteVets = () => API.get("/favourites/vets");
+
+// 4. حذف من المفضلة 
+// بياخد النوع (PRODUCT أو PROVIDER أو VET) والـ ID
+export const removeFromFavorites = (type, id) => API.delete(`/favourites/${type}/${id}`);
