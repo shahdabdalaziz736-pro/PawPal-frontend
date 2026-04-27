@@ -19,6 +19,7 @@ import { Health } from "../pages/auth/Health";
 import HealthProfile from "../pages/health/HealthProfile";
 import VideoLibrary from "../pages/Videos/VideoLibrary";
 import Market from "../pages/market/Market";
+import CareFrame from "../components/sections/CareFrame"; // تأكد من صحة المسار حسب مشروعك
 
 //Jana
 import PetDetails from "../pages/profile/PetDetails";
@@ -46,10 +47,18 @@ export default function Router() {
         <Route path="/shop" element={<Navigate to="/market" replace />} />
 
         {/* المسارات المحمية */}
-        
-        {/* قسم الـ Care */}
-        <Route path="/care" element={<PrivateRoute><Care /></PrivateRoute>} />
-        <Route path="/care-profile/:id" element={<PrivateRoute><CareProfile /></PrivateRoute>} />
+
+{/* الصفحة الأساسية اللي فيها السلايدر (الشكل الجديد) */}
+<Route path="/care-frame" element={<PrivateRoute><CareFrame /></PrivateRoute>} />
+
+{/* الصفحة اللي فيها كل السيترز (القائمة الكاملة) */}
+<Route path="/care" element={<PrivateRoute><Care /></PrivateRoute>} />
+
+{/* صفحة البروفايل لمقدم الخدمة */}
+<Route path="/care-profile/:id" element={<CareProfile />} />
+
+
+
 
         {/* قسم الـ Health */}
         <Route path="/health" element={<PrivateRoute><Health /></PrivateRoute>} />

@@ -2,6 +2,7 @@ import React from 'react';
 import { useTranslation } from 'react-i18next';
 import Navbar from '../../components/layout/Navbar';
 import Hero from '../../components/sections/Hero';
+import CareFrame from '../../components/sections/CareFrame'; 
 
 const LandingPage = () => {
   const { i18n } = useTranslation();
@@ -14,6 +15,12 @@ const LandingPage = () => {
     >
       <Navbar />
       <Hero />
+      
+   
+<section id="care-section">
+  <CareFrame />
+</section>
+      
     </div>
   );
 };

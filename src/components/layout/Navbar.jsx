@@ -1,31 +1,54 @@
 import React, { useState, useContext } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AuthContext } from "../../context/AuthContext";
 
 // Assets
 import logoSub1 from "../../assets/images/Logo-Sub-1.svg";
-import globeIcon from "../../assets/icons/languages.svg";
 import favIcon from "../../assets/icons/favourite.svg";
-import notifIcon from "../../assets/icons/main-notifications.svg";
 import cartIcon from "../../assets/icons/cart.svg";
 import profileIcon from "../../assets/icons/profile.svg";
 
 const Navbar = () => {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const location = useLocation(); // لمعرفة الصفحة الحالية
   const { isAuthenticated, logout, user } = useContext(AuthContext); 
-  const [showLang, setShowLang] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
 
   const isRtl = i18n.language === 'ar';
 
-  const changeLanguage = (lng) => {
-    i18n.changeLanguage(lng).then(() => setShowLang(false));
-  };
-
   // قائمة اللينكات
   const navLinks = ["home", "care", "health", "shop", "videos", "about", "faq", "contact"];
+
+  // دالة التعامل مع النقر على اللينكات
+  const handleNavClick = (item) => {
+    if (item === 'home') {
+      if (location.pathname === '/') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        navigate('/');
+      }
+    } 
+    else if (item === 'care') {
+      // إذا كنا في الصفحة الرئيسية، قم بعمل سكرول
+      if (location.pathname === '/') {
+        const element = document.getElementById('care-section');
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth' });
+        }
+      } else {
+        // إذا كنا في صفحة أخرى، نعود للرئيسية مع إضافة ID القسم في الرابط
+        navigate('/#care-section');
+      }
+    } 
+    else if (item === 'shop') {
+      navigate('/market');
+    } 
+    else {
+      navigate(`/${item}`);
+    }
+  };
 
   return (
     <header className="w-full pt-6 md:pt-10 px-4 md:px-10 lg:px-16 z-[100] shrink-0">
@@ -41,9 +64,9 @@ const Navbar = () => {
           {/* أيقونات الموبايل */}
           <div className="flex xl:hidden items-center gap-4 shrink-0">
              <ActionIcons 
-                globeIcon={globeIcon} favIcon={favIcon} notifIcon={notifIcon} cartIcon={cartIcon} profileIcon={profileIcon}
-                showLang={showLang} setShowLang={setShowLang} showProfileMenu={showProfileMenu} setShowProfileMenu={setShowProfileMenu}
-                changeLanguage={changeLanguage} isAuthenticated={isAuthenticated} logout={logout} navigate={navigate} t={t}
+                favIcon={favIcon} cartIcon={cartIcon} profileIcon={profileIcon}
+                showProfileMenu={showProfileMenu} setShowProfileMenu={setShowProfileMenu}
+                isAuthenticated={isAuthenticated} logout={logout} navigate={navigate} t={t}
                 user={user} isRtl={isRtl}
              />
           </div>
@@ -54,12 +77,7 @@ const Navbar = () => {
           {navLinks.map((item) => (
             <button 
               key={item} 
-              onClick={() => {
-                if (item === 'home') navigate('/');
-                else if (item === 'care') navigate('/care');
-                else if (item === 'shop') navigate('/market'); // تعديل: توجيه الـ shop إلى الـ market
-                else navigate(`/${item}`);
-              }} 
+              onClick={() => handleNavClick(item)} 
               className="text-[16px] md:text-[19px] xl:text-[21px] text-[#363636] hover:text-[#78a19b] font-bold transition-all hover:scale-110 whitespace-nowrap px-1 bg-transparent border-none cursor-pointer"
             >
               {t(`nav.${item}`)}
@@ -70,9 +88,9 @@ const Navbar = () => {
         {/* القسم الأيمن: Desktop Action Icons */}
         <div className="hidden xl:flex items-center justify-end gap-6 md:gap-8 xl:w-1/4 shrink-0">
            <ActionIcons 
-              globeIcon={globeIcon} favIcon={favIcon} notifIcon={notifIcon} cartIcon={cartIcon} profileIcon={profileIcon}
-              showLang={showLang} setShowLang={setShowLang} showProfileMenu={showProfileMenu} setShowProfileMenu={setShowProfileMenu}
-              changeLanguage={changeLanguage} isAuthenticated={isAuthenticated} logout={logout} navigate={navigate} t={t}
+              favIcon={favIcon} cartIcon={cartIcon} profileIcon={profileIcon}
+              showProfileMenu={showProfileMenu} setShowProfileMenu={setShowProfileMenu}
+              isAuthenticated={isAuthenticated} logout={logout} navigate={navigate} t={t}
               user={user} isRtl={isRtl}
            />
         </div>
@@ -81,34 +99,15 @@ const Navbar = () => {
   );
 };
 
-const ActionIcons = ({ globeIcon, favIcon, notifIcon, cartIcon, profileIcon, showLang, setShowLang, showProfileMenu, setShowProfileMenu, changeLanguage, isAuthenticated, logout, navigate, t, user, isRtl }) => {
+const ActionIcons = ({ favIcon, cartIcon, profileIcon, showProfileMenu, setShowProfileMenu, isAuthenticated, logout, navigate, t, user, isRtl }) => {
   const iconSize = "w-9 h-9 md:w-11 md:h-11"; 
 
   return (
     <>
-      {/* Language */}
-      <div className="relative flex items-center justify-center">
-        <img 
-          src={globeIcon} 
-          alt="Lang" 
-          className={`${iconSize} cursor-pointer transition-all hover:opacity-80`} 
-          onClick={() => { setShowLang(!showLang); setShowProfileMenu(false); }} 
-        />
-        {showLang && (
-          <div className={`absolute top-14 ${isRtl ? 'start-0' : 'end-0'} bg-white shadow-2xl border border-gray-100 rounded-xl p-2 w-40 z-[200]`}>
-            <button onClick={() => changeLanguage('en')} className="block w-full p-3 hover:bg-gray-50 text-base font-bold text-start">English</button>
-            <button onClick={() => changeLanguage('ar')} className="block w-full p-3 hover:bg-gray-50 text-base font-bold text-start font-Cairo">العربية</button>
-          </div>
-        )}
-      </div>
-
       <div className="flex items-center justify-center">
         <img src={favIcon} alt="Fav" className={`${iconSize} cursor-pointer hover:scale-110 transition-transform`} />
       </div>
-      <div className="flex items-center justify-center">
-        <img src={notifIcon} alt="Notif" className={`${iconSize} cursor-pointer hover:scale-110 transition-transform`} />
-      </div>
-      {/* تعديل: جعل أيقونة السلة توجه للماركت برضه */}
+      
       <div className="flex items-center justify-center" onClick={() => navigate('/market')}>
         <img src={cartIcon} alt="Cart" className={`${iconSize} cursor-pointer hover:scale-110 transition-transform`} />
       </div>
@@ -118,7 +117,7 @@ const ActionIcons = ({ globeIcon, favIcon, notifIcon, cartIcon, profileIcon, sho
         {isAuthenticated ? (
           <div 
             className={`${iconSize} rounded-full border-2 border-[#78a19b] overflow-hidden cursor-pointer hover:ring-4 ring-[#78a19b]/20 transition-all`}
-            onClick={() => { setShowProfileMenu(!showProfileMenu); setShowLang(false); }}
+            onClick={() => setShowProfileMenu(!showProfileMenu)}
           >
             <img 
               src={user?.profileImageUrl || profileIcon} 
@@ -132,7 +131,7 @@ const ActionIcons = ({ globeIcon, favIcon, notifIcon, cartIcon, profileIcon, sho
             src={profileIcon} 
             alt="Profile" 
             className={`${iconSize} cursor-pointer hover:scale-110 transition-transform`} 
-            onClick={() => { setShowProfileMenu(!showProfileMenu); setShowLang(false); }} 
+            onClick={() => setShowProfileMenu(!showProfileMenu)} 
           />
         )}
 
