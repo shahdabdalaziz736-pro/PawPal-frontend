@@ -174,6 +174,7 @@ export const uploadVetImage = (vetId, formData) =>
 // وشيلي أي video functions قديمة موجودة قبل كده
 // ============================================================
 
+
 export const getAllVideos = () =>
   API.get(`/videos`);
 
@@ -182,12 +183,6 @@ export const getVideosByCategory = (category) =>
 
 export const searchVideos = (term) =>
   API.get(`/videos/search?q=${encodeURIComponent(term)}`);
-export default API;
-
-export const getVideosByType = (type) => API.get(`/videos/type/${type}`);
-
-// إذا كان هناك بحث أو فلترة خاصة بالفيديوهات من الباك إند:
-export const searchVideos = (params) => API.get("/videos/search", { params });
 
 // Interceptor لإضافة التوكن تلقائياً في كل طلب
 API.interceptors.request.use((config) => {
