@@ -10,18 +10,15 @@ import cartIcon from "../../assets/icons/cart.svg";
 import profileIcon from "../../assets/icons/profile.svg";
 
 const Navbar = () => {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const navigate = useNavigate();
-  const location = useLocation(); // لمعرفة الصفحة الحالية
-  const { isAuthenticated, logout, user } = useContext(AuthContext); 
+  const location = useLocation();
+  const { isAuthenticated, logout, user } = useContext(AuthContext);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
-
-  const isRtl = i18n.language === 'ar';
 
   // قائمة اللينكات
   const navLinks = ["home", "care", "health", "shop", "videos", "about", "faq", "contact"];
 
-  // دالة التعامل مع النقر على اللينكات
   const handleNavClick = (item) => {
     if (item === 'home') {
       if (location.pathname === '/') {
@@ -31,15 +28,13 @@ const Navbar = () => {
       }
     } 
     else if (item === 'care') {
-      // إذا كنا في الصفحة الرئيسية، قم بعمل سكرول
       if (location.pathname === '/') {
         const element = document.getElementById('care-section');
         if (element) {
           element.scrollIntoView({ behavior: 'smooth' });
         }
       } else {
-        // إذا كنا في صفحة أخرى، نعود للرئيسية مع إضافة ID القسم في الرابط
-        navigate('/#care-section');
+        navigate('/care');
       }
     } 
     else if (item === 'shop') {
@@ -67,7 +62,7 @@ const Navbar = () => {
                 favIcon={favIcon} cartIcon={cartIcon} profileIcon={profileIcon}
                 showProfileMenu={showProfileMenu} setShowProfileMenu={setShowProfileMenu}
                 isAuthenticated={isAuthenticated} logout={logout} navigate={navigate} t={t}
-                user={user} isRtl={isRtl}
+                user={user}
              />
           </div>
         </div>
@@ -91,7 +86,7 @@ const Navbar = () => {
               favIcon={favIcon} cartIcon={cartIcon} profileIcon={profileIcon}
               showProfileMenu={showProfileMenu} setShowProfileMenu={setShowProfileMenu}
               isAuthenticated={isAuthenticated} logout={logout} navigate={navigate} t={t}
-              user={user} isRtl={isRtl}
+              user={user}
            />
         </div>
       </div>
@@ -99,18 +94,27 @@ const Navbar = () => {
   );
 };
 
-const ActionIcons = ({ favIcon, cartIcon, profileIcon, showProfileMenu, setShowProfileMenu, isAuthenticated, logout, navigate, t, user, isRtl }) => {
+const ActionIcons = ({ favIcon, cartIcon, profileIcon, showProfileMenu, setShowProfileMenu, isAuthenticated, logout, navigate, t, user }) => {
   const iconSize = "w-9 h-9 md:w-11 md:h-11"; 
+  const isRtl = document.dir === 'rtl' || false; // تحقق بسيط للاتجاه
 
   return (
-    <>
-      <div className="flex items-center justify-center">
-        <img src={favIcon} alt="Fav" className={`${iconSize} cursor-pointer hover:scale-110 transition-transform`} />
-      </div>
-      
-      <div className="flex items-center justify-center" onClick={() => navigate('/market')}>
-        <img src={cartIcon} alt="Cart" className={`${iconSize} cursor-pointer hover:scale-110 transition-transform`} />
-      </div>
+    <div className="flex items-center gap-3 md:gap-5">
+      {/* Favorite Icon */}
+      <img 
+        src={favIcon} 
+        alt="Fav" 
+        className={`${iconSize} cursor-pointer hover:scale-110 transition-transform`} 
+        onClick={() => navigate('/favorites')} 
+      />
+
+      {/* Cart Icon */}
+      <img 
+        src={cartIcon} 
+        alt="Cart" 
+        className={`${iconSize} cursor-pointer hover:scale-110 transition-transform`} 
+        onClick={() => navigate('/market')}
+      />
       
       {/* Profile Section */}
       <div className="relative flex items-center justify-center">
@@ -136,7 +140,7 @@ const ActionIcons = ({ favIcon, cartIcon, profileIcon, showProfileMenu, setShowP
         )}
 
         {showProfileMenu && (
-          <div className={`absolute top-14 ${isRtl ? 'start-0' : 'end-0'} bg-white shadow-2xl border border-gray-100 rounded-2xl py-4 w-64 z-[200]`}>
+          <div className={`absolute top-14 ${isRtl ? 'left-0' : 'right-0'} bg-white shadow-2xl border border-gray-100 rounded-2xl py-4 w-56 z-[200]`}>
             {isAuthenticated ? (
               <>
                 <div className="px-6 py-2 mb-2 border-b border-gray-50">
@@ -144,22 +148,22 @@ const ActionIcons = ({ favIcon, cartIcon, profileIcon, showProfileMenu, setShowP
                   <p className="text-md font-bold text-[#363636] truncate">{user?.userName || 'User'}</p>
                 </div>
                 <button onClick={() => {navigate('/profile'); setShowProfileMenu(false);}} className="w-full px-6 py-3 hover:bg-gray-50 font-bold text-start text-base">
-                  {isRtl ? 'الملف الشخصي' : 'Profile'}
+                  {t('nav.profile', 'Profile')}
                 </button>
                 <button onClick={() => {logout(); setShowProfileMenu(false);}} className="w-full px-6 py-3 hover:bg-red-50 text-red-500 font-bold text-start text-base">
-                  {isRtl ? 'تسجيل الخروج' : 'Log Out'}
+                  {t('nav.logout', 'Log Out')}
                 </button>
               </>
             ) : (
               <div className="flex flex-col">
-                <button onClick={() => {navigate('/signin'); setShowProfileMenu(false);}} className="w-full px-6 py-3 hover:bg-gray-50 font-bold text-start">{t('sign_in', 'Sign In')}</button>
-                <button onClick={() => {navigate('/signup'); setShowProfileMenu(false);}} className="w-full px-6 py-3 hover:bg-gray-50 text-[#78a19b] font-bold text-start">{t('sign_up', 'Sign Up')}</button>
+                <button onClick={() => {navigate('/signin'); setShowProfileMenu(false);}} className="w-full px-6 py-3 hover:bg-gray-50 font-bold text-start">{t('nav.sign_in', 'Sign In')}</button>
+                <button onClick={() => {navigate('/signup'); setShowProfileMenu(false);}} className="w-full px-6 py-3 hover:bg-gray-50 text-[#78a19b] font-bold text-start">{t('nav.sign_up', 'Sign Up')}</button>
               </div>
             )}
           </div>
         )}
       </div>
-    </>
+    </div>
   );
 };
 

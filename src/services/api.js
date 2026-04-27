@@ -184,3 +184,23 @@ export const searchVideos = (term) =>
   API.get(`/videos/search?q=${encodeURIComponent(term)}`);
 export default API;
 
+export const getVideosByType = (type) => API.get(`/videos/type/${type}`);
+
+// إذا كان هناك بحث أو فلترة خاصة بالفيديوهات من الباك إند:
+export const searchVideos = (params) => API.get("/videos/search", { params });
+
+// Interceptor لإضافة التوكن تلقائياً في كل طلب
+API.interceptors.request.use((config) => {
+  const token = localStorage.getItem("accessToken");
+  if (token) config.headers.Authorization = `Bearer ${token.trim()}`;
+  return config;
+});
+
+// دوال المفضلات العامة (تستخدم الـ Paths اللي في الـ Controller بتاعك)
+export const getFavoriteProviders = () => API.get("/favourites/providers");
+export const getFavoriteVets = () => API.get("/favourites/vets");
+export const getFavoriteProducts = () => API.get("/favourites/products");
+
+// دالة الحذف الموحدة
+export const removeFromFavorites = (type, itemId) => API.delete(`/favourites/${type}/${itemId}`);
+export default API;

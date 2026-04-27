@@ -2,7 +2,7 @@ import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { useContext } from "react";
 import { AuthContext } from "../context/AuthContext";
 
-// استيراد الصفحات
+// استيراد الصفحات الأساسية
 import LandingPage from "../pages/auth/LandingPage";
 import SignIn from "../pages/auth/SignIn";
 import SignUp from "../pages/auth/SignUp";
@@ -10,7 +10,6 @@ import VerifyOtp from "../pages/auth/VerifyOtp";
 import ResetPassword from "../pages/auth/ResetPassword";
 import OAuthSuccess from "../pages/auth/OAuthSuccess";
 import Profile from "../pages/profile/Profile";
-
 import EditProfile from "../pages/profile/EditProfile";
 import { AddPet } from "../pages/profile/AddPet";
 import { Care } from "../pages/auth/Care";
@@ -19,9 +18,11 @@ import { Health } from "../pages/auth/Health";
 import HealthProfile from "../pages/health/HealthProfile";
 import VideoLibrary from "../pages/Videos/VideoLibrary";
 import Market from "../pages/market/Market";
-import CareFrame from "../components/sections/CareFrame"; // تأكد من صحة المسار حسب مشروعك
+import CareFrame from "../components/sections/CareFrame";
 
-//Jana
+// استيرادات منار وجنى (تأكدي من صحة المسارات في جهازك)
+import ProductDetails from "../pages/market/ProductDetails";
+import Favorites from "../pages/Favorites/Favorites"; 
 import PetDetails from "../pages/profile/PetDetails";
 
 const PrivateRoute = ({ children }) => {
@@ -33,7 +34,7 @@ export default function Router() {
   return (
     <BrowserRouter>
       <Routes>
-        {/* المسارات العامة */}
+        {/* --- المسارات العامة (Public) --- */}
         <Route path="/" element={<LandingPage />} />
         <Route path="/signin" element={<SignIn />} />
         <Route path="/signup" element={<SignUp />} />
@@ -43,26 +44,22 @@ export default function Router() {
         <Route path="/videos" element={<VideoLibrary />} />
         <Route path="/market" element={<Market />} />
         
-        {/* إضافة مسار الـ shop ليوجه للماركت تلقائياً لضمان عدم حدوث خطأ */}
+        {/* توجيه تلقائي من shop إلى market */}
         <Route path="/shop" element={<Navigate to="/market" replace />} />
 
-        {/* المسارات المحمية */}
+        {/* --- المسارات المحمية (Protected) --- */}
+        
+        {/* قسم الرعاية (Care) */}
+        <Route path="/care-frame" element={<PrivateRoute><CareFrame /></PrivateRoute>} />
+        <Route path="/care" element={<PrivateRoute><Care /></PrivateRoute>} />
+        <Route path="/care-profile/:id" element={<PrivateRoute><CareProfile /></PrivateRoute>} />
 
-{/* الصفحة الأساسية اللي فيها السلايدر (الشكل الجديد) */}
-<Route path="/care-frame" element={<PrivateRoute><CareFrame /></PrivateRoute>} />
-
-{/* الصفحة اللي فيها كل السيترز (القائمة الكاملة) */}
-<Route path="/care" element={<PrivateRoute><Care /></PrivateRoute>} />
-
-{/* صفحة البروفايل لمقدم الخدمة */}
-<Route path="/care-profile/:id" element={<CareProfile />} />
-
-
-
-
-        {/* قسم الـ Health */}
+        {/* قسم الصحة (Health) */}
         <Route path="/health" element={<PrivateRoute><Health /></PrivateRoute>} />
         <Route path="/health-profile/:id" element={<PrivateRoute><HealthProfile /></PrivateRoute>} />
+
+        {/* المفضلة */}
+        <Route path="/favorites" element={<PrivateRoute><Favorites /></PrivateRoute>} />
 
         {/* الملف الشخصي والحيوانات الأليفة */}
         <Route path="/profile" element={<PrivateRoute><Profile /></PrivateRoute>} />
@@ -70,27 +67,15 @@ export default function Router() {
         <Route path="/edit-profile" element={<PrivateRoute><EditProfile /></PrivateRoute>} />
         <Route path="/add-pet" element={<PrivateRoute><AddPet /></PrivateRoute>} />
         <Route path="/edit-pet/:id" element={<PrivateRoute><AddPet /></PrivateRoute>} />
+        <Route path="/pet-details/:id" element={<PrivateRoute><PetDetails /></PrivateRoute>} />
 
-        ///==========Jana==========
-        {/* مسار صفحة تفاصيل الحيوان */}
-        <Route
-          path="/pet-details/:id"
-          element={
-            <PrivateRoute>
-              <PetDetails />
-            </PrivateRoute>
-          }
-        />
-        <Route
-          path="/home"
-          element={
-            <PrivateRoute>
-              <LandingPage />
-            </PrivateRoute>
-          }
-        />
+        {/* الماركت وتفاصيل المنتج */}
+        <Route path="/product/:id" element={<PrivateRoute><ProductDetails /></PrivateRoute>} />
 
-        {/* الـ Fallback */}
+        {/* مسار الصفحة الرئيسية بعد تسجيل الدخول */}
+        <Route path="/home" element={<PrivateRoute><LandingPage /></PrivateRoute>} />
+
+        {/* Fallback - لو كتب لينك غلط يرجعه للرئيسية */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
