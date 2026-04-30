@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import Navbar from '../../components/layout/Navbar';
 import Hero from '../../components/sections/Hero';
 import CareFrame from '../../components/sections/CareFrame'; 
+import HealthFrame from '../../components/sections/HealthFrame';
 
 const LandingPage = () => {
   const { i18n } = useTranslation();
@@ -16,11 +17,16 @@ const LandingPage = () => {
       <Navbar />
       <Hero />
       
-   
-<section id="care-section">
-  <CareFrame />
-</section>
+      {/* سكشن الكير - مربوط بالـ Navbar عن طريق الـ id */}
+      <section id="care-section">
+        <CareFrame />
+      </section>
       
+      {/* ✅ سكشن الهيلث - تم إضافة الـ id ليعمل السكرول من الناف بار */}
+      <section id="health-section">
+        <HealthFrame />
+      </section>
+
     </div>
   );
 };
