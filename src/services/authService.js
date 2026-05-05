@@ -1,5 +1,9 @@
 import * as API from "./api";
-import { getCleanId } from "./api"; // استيراد الدالة من ملف api
+import { 
+  getCleanId, 
+  addToFavoritesAPI, 
+  removeFromFavoritesAPI 
+} from "./api"; // استيراد الدوال المخصصة للمفضلات
 
 // جلب رابط الباك إند الأساسي من الـ env
 const API_BASE_URL =
@@ -343,4 +347,47 @@ export const postHealthReview = async (providerId, reviewData) => {
   }
 };
 
+// --- [Favorites Logic] ---
 
+// --- [Favorites Logic for Vets & Providers] ---
+export const toggleVetFavorite = async (vetId, isCurrentlyFavorite) => {
+  const cleanId = getCleanId(vetId);
+  try {
+    if (isCurrentlyFavorite) {
+      const response = await removeFromFavoritesAPI("VET", cleanId);
+      return response.data;
+    } else {
+      const response = await addToFavoritesAPI("VET", cleanId);
+      return response.data;
+    }
+  } catch (error) {
+    console.error("Error in toggleVetFavorite:", error);
+    throw error;
+  }
+};
+
+export const toggleProviderFavorite = async (providerId, isCurrentlyFavorite) => {
+  const cleanId = getCleanId(providerId);
+  try {
+    if (isCurrentlyFavorite) {
+      const response = await removeFromFavoritesAPI("PROVIDER", cleanId);
+      return response.data;
+    } else {
+      const response = await addToFavoritesAPI("PROVIDER", cleanId);
+      return response.data;
+    }
+  } catch (error) {
+    console.error("Error in toggleProviderFavorite:", error);
+    throw error;
+  }
+};
+
+export const fetchFavoriteVetsList = async () => {
+  const response = await API.get("/favourites/vets");
+  return response.data;
+};
+
+export const fetchFavoriteProvidersList = async () => {
+  const response = await API.get("/favourites/providers");
+  return response.data;
+};

@@ -74,6 +74,10 @@ export const getCleanId = (id) => {
   return stringId.includes(":") ? stringId.split(":")[0] : stringId;
 };
 
+
+
+
+
 // 1. جلب الكل
 export const getAllCareProviders = () => API.get("/care-providers");
 //export const getCareProviderById = (id) => API.get(`/care-providers/${id}`);
@@ -198,4 +202,19 @@ export const getFavoriteProducts = () => API.get("/favourites/products");
 
 // دالة الحذف الموحدة
 export const removeFromFavorites = (type, itemId) => API.delete(`/favourites/${type}/${itemId}`);
+
+
+
+
+
+// التأكد من تمرير الـ ID النظيف للرابط
+export const addToFavoritesAPI = (type, itemId) => {
+  const cleanId = getCleanId(itemId);
+  return API.post(`/favourites/${type}/${cleanId}`);
+};
+
+export const removeFromFavoritesAPI = (type, itemId) => {
+  const cleanId = getCleanId(itemId);
+  return API.delete(`/favourites/${type}/${cleanId}`);
+};
 export default API;
