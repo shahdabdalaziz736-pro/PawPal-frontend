@@ -4,6 +4,7 @@ import Navbar from '../../components/layout/Navbar';
 import Hero from '../../components/sections/Hero';
 import CareFrame from '../../components/sections/CareFrame'; 
 import HealthFrame from '../../components/sections/HealthFrame';
+import VideoFrame from '../../components/sections/VideoFrame'; // ✅ السطر ده كان ناقص وهو سبب الايرور
 
 const LandingPage = () => {
   const { i18n } = useTranslation();
@@ -17,14 +18,19 @@ const LandingPage = () => {
       <Navbar />
       <Hero />
       
-      {/* سكشن الكير - مربوط بالـ Navbar عن طريق الـ id */}
+      {/* سكشن الكير */}
       <section id="care-section">
         <CareFrame />
       </section>
       
-      {/* ✅ سكشن الهيلث - تم إضافة الـ id ليعمل السكرول من الناف بار */}
+      {/* سكشن الهيلث */}
       <section id="health-section">
         <HealthFrame />
+      </section>
+
+      {/* سكشن الفيديوهات */}
+      <section id="videos-section" className="min-h-screen w-full flex items-center bg-white">
+        <VideoFrame />
       </section>
 
     </div>

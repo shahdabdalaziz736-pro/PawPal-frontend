@@ -38,7 +38,7 @@ const Navbar = () => {
         navigate('/care');
       }
     } 
-    // 3. ✅ إضافة منطق السكرول لقسم الـ Health
+    // 3. منطق السكرول لقسم الـ Health
     else if (item === 'health') {
       if (location.pathname === '/') {
         const element = document.getElementById('health-section');
@@ -49,11 +49,22 @@ const Navbar = () => {
         navigate('/health');
       }
     }
-    // 4. منطق المتجر
+    // 4. ✅ منطق السكرول لقسم الـ Videos
+    else if (item === 'videos') {
+      if (location.pathname === '/') {
+        const element = document.getElementById('videos-section');
+        if (element) {
+          element.scrollIntoView({ behavior: 'smooth' });
+        }
+      } else {
+        navigate('/videos');
+      }
+    }
+    // 5. منطق المتجر
     else if (item === 'shop') {
       navigate('/market');
     } 
-    // 5. بقية اللينكات
+    // 6. بقية اللينكات
     else {
       navigate(`/${item}`);
     }
