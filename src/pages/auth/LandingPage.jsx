@@ -4,7 +4,8 @@ import Navbar from '../../components/layout/Navbar';
 import Hero from '../../components/sections/Hero';
 import CareFrame from '../../components/sections/CareFrame'; 
 import HealthFrame from '../../components/sections/HealthFrame';
-import VideoFrame from '../../components/sections/VideoFrame'; // ✅ السطر ده كان ناقص وهو سبب الايرور
+import VideoFrame from '../../components/sections/VideoFrame'; 
+import AboutFrame from '../../components/sections/AboutFrame';
 
 const LandingPage = () => {
   const { i18n } = useTranslation();
@@ -16,6 +17,8 @@ const LandingPage = () => {
       dir={isRtl ? 'rtl' : 'ltr'}
     >
       <Navbar />
+      
+      {/* سكشن الهيرو */}
       <Hero />
       
       {/* سكشن الكير */}
@@ -33,6 +36,11 @@ const LandingPage = () => {
         <VideoFrame />
       </section>
 
+      {/* سكشن عنّا (About Us) */}
+      <section id="about-section">
+        <AboutFrame />
+      </section>
+      
     </div>
   );
 };

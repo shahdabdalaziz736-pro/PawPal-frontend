@@ -1,4 +1,4 @@
-import React, { useState, useContext } from 'react';
+import React, { useEffect, useState, useContext } from 'react';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { AuthContext } from "../../context/AuthContext";
@@ -15,107 +15,103 @@ const Navbar = () => {
   const location = useLocation();
   const { isAuthenticated, logout, user } = useContext(AuthContext);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  // مراقبة السكرول
+  useEffect(() => {
+    const handleScroll = () => {
+      setIsScrolled(window.scrollY > 150); 
+    };
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const navLinks = ["home", "care", "health", "shop", "videos", "about", "faq", "contact"];
 
   const handleNavClick = (item) => {
-    // 1. منطق العودة للهوم
     if (item === 'home') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (location.pathname !== '/') navigate('/');
+    } 
+    // إضافة "about" للقائمة التي تبحث عن سكشن داخل اللاندينج
+    else if (['care', 'health', 'videos', 'about'].includes(item)) {
+      const sectionId = `${item}-section`;
+      
       if (location.pathname === '/') {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        const element = document.getElementById(sectionId);
+        if (element) {
+          const offset = 80; 
+          const elementPosition = element.getBoundingClientRect().top + window.pageYOffset;
+          window.scrollTo({ top: elementPosition - offset, behavior: 'smooth' });
+        }
       } else {
+        // لو المستخدم في صفحة تانية يرجع للرئيسية الأول وبعدين يروح للسكشن
         navigate('/');
+        setTimeout(() => {
+          const element = document.getElementById(sectionId);
+          if (element) window.scrollTo({ top: element.offsetTop - 80, behavior: 'smooth' });
+        }, 100);
       }
-    } 
-    // 2. منطق السكرول لقسم الـ Care
-    else if (item === 'care') {
-      if (location.pathname === '/') {
-        const element = document.getElementById('care-section');
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth' });
-        }
-      } else {
-        navigate('/care');
-      }
-    } 
-    // 3. منطق السكرول لقسم الـ Health
-    else if (item === 'health') {
-      if (location.pathname === '/') {
-        const element = document.getElementById('health-section');
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth' });
-        }
-      } else {
-        navigate('/health');
-      }
-    }
-    // 4. ✅ منطق السكرول لقسم الـ Videos
-    else if (item === 'videos') {
-      if (location.pathname === '/') {
-        const element = document.getElementById('videos-section');
-        if (element) {
-          element.scrollIntoView({ behavior: 'smooth' });
-        }
-      } else {
-        navigate('/videos');
-      }
-    }
-    // 5. منطق المتجر
-    else if (item === 'shop') {
+    } else if (item === 'shop') {
       navigate('/market');
-    } 
-    // 6. بقية اللينكات
-    else {
+    } else {
       navigate(`/${item}`);
     }
   };
 
   return (
-    <header className="w-full pt-4 md:pt-8 px-4 md:px-8 lg:px-12 z-[100] shrink-0">
-      <div className="max-w-[1600px] mx-auto w-full flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between relative">
-        
-        {/* Left Section: Logo */}
-        <div className="flex items-center justify-between xl:justify-start w-full xl:w-auto shrink-0">
-          <div className="flex items-center gap-2 md:gap-3 cursor-pointer" onClick={() => navigate('/')}>
-            <img src={logoSub1} alt="Logo" className="w-[45px] md:w-[65px] xl:w-[80px] h-auto object-contain" />
-            <span className="text-[20px] md:text-[28px] xl:text-[34px] font-Acme text-[#78a19b] font-black tracking-tight">PawPal</span>
+    <>
+      {/* 1. الناف بار الأساسي */}
+      <header className={`w-full pt-4 md:pt-8 px-4 md:px-8 lg:px-12 z-[100] transition-opacity duration-500 ${isScrolled ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
+        <div className="max-w-[1600px] mx-auto w-full flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between relative">
+          
+          {/* Logo */}
+          <div className="flex items-center justify-between xl:justify-start w-full xl:w-auto shrink-0">
+            <div className="flex items-center gap-2 md:gap-3 cursor-pointer" onClick={() => navigate('/')}>
+              <img src={logoSub1} alt="Logo" className="w-[45px] md:w-[65px] xl:w-[80px] h-auto object-contain" />
+              <span className="text-[20px] md:text-[28px] xl:text-[34px] font-Acme text-[#78a19b] font-black tracking-tight">PawPal</span>
+            </div>
+            <div className="xl:hidden">
+              <ActionIcons favIcon={favIcon} cartIcon={cartIcon} profileIcon={profileIcon} showProfileMenu={showProfileMenu} setShowProfileMenu={setShowProfileMenu} isAuthenticated={isAuthenticated} logout={logout} navigate={navigate} t={t} user={user} />
+            </div>
           </div>
 
-          {/* Mobile Action Icons */}
-          <div className="flex xl:hidden items-center gap-3">
-             <ActionIcons 
-                favIcon={favIcon} cartIcon={cartIcon} profileIcon={profileIcon}
-                showProfileMenu={showProfileMenu} setShowProfileMenu={setShowProfileMenu}
-                isAuthenticated={isAuthenticated} logout={logout} navigate={navigate} t={t}
-                user={user}
-             />
+          {/* Links */}
+          <nav className="flex items-center justify-center flex-wrap gap-x-4 gap-y-2 md:gap-x-6 xl:gap-x-8 w-full order-3 xl:order-none py-2">
+            {navLinks.map((item) => (
+              <button key={item} onClick={() => handleNavClick(item)} className="text-[14px] md:text-[17px] xl:text-[19px] text-[#363636] hover:text-[#78a19b] font-bold transition-all hover:scale-110 px-1 bg-transparent border-none cursor-pointer">
+                {t(`nav.${item}`)}
+              </button>
+            ))}
+          </nav>
+
+          {/* Icons Desktop */}
+          <div className="hidden xl:flex items-center justify-end gap-5 xl:w-auto shrink-0">
+             <ActionIcons favIcon={favIcon} cartIcon={cartIcon} profileIcon={profileIcon} showProfileMenu={showProfileMenu} setShowProfileMenu={setShowProfileMenu} isAuthenticated={isAuthenticated} logout={logout} navigate={navigate} t={t} user={user} />
           </div>
         </div>
+      </header>
 
-        {/* Middle Section: Nav Links */}
-        <nav className="flex items-center justify-center flex-wrap gap-x-4 gap-y-2 md:gap-x-6 xl:gap-x-8 w-full order-3 xl:order-none py-2">
+      {/* 2. الناف بار العائم (الكبسولة) */}
+      <div className={`fixed top-4 left-1/2 -translate-x-1/2 z-[1000] transition-all duration-500 ease-in-out ${isScrolled ? 'translate-y-0 opacity-100' : '-translate-y-20 opacity-0'}`}>
+        <nav className="bg-white/80 backdrop-blur-lg border border-white/20 shadow-[0_8px_32px_0_rgba(0,0,0,0.1)] rounded-full px-6 py-3 flex items-center gap-6">
           {navLinks.map((item) => (
             <button 
               key={item} 
               onClick={() => handleNavClick(item)} 
-              className="text-[14px] md:text-[17px] xl:text-[19px] text-[#363636] hover:text-[#78a19b] font-bold transition-all hover:scale-110 whitespace-nowrap px-1 bg-transparent border-none cursor-pointer"
+              className="text-[13px] md:text-[15px] text-[#363636] hover:text-[#78a19b] font-black transition-all hover:scale-110 whitespace-nowrap"
             >
               {t(`nav.${item}`)}
             </button>
           ))}
+          <div className="w-[1px] h-4 bg-gray-300 mx-2 shadow-sm"></div>
+          <div className="flex gap-3">
+             <img src={favIcon} className="w-5 h-5 cursor-pointer" onClick={() => navigate('/favorites')} />
+             <img src={cartIcon} className="w-5 h-5 cursor-pointer" onClick={() => navigate('/market')} />
+          </div>
         </nav>
-
-        {/* Right Section: Desktop Icons */}
-        <div className="hidden xl:flex items-center justify-end gap-5 xl:w-auto shrink-0">
-           <ActionIcons 
-              favIcon={favIcon} cartIcon={cartIcon} profileIcon={profileIcon}
-              showProfileMenu={showProfileMenu} setShowProfileMenu={setShowProfileMenu}
-              isAuthenticated={isAuthenticated} logout={logout} navigate={navigate} t={t}
-              user={user}
-           />
-        </div>
       </div>
-    </header>
+    </>
   );
 };
 
@@ -127,27 +123,13 @@ const ActionIcons = ({ favIcon, cartIcon, profileIcon, showProfileMenu, setShowP
     <div className="flex items-center gap-2 md:gap-4">
       <img src={favIcon} alt="Fav" className={`${iconSize} cursor-pointer hover:scale-110 transition-transform`} onClick={() => navigate('/favorites')} />
       <img src={cartIcon} alt="Cart" className={`${iconSize} cursor-pointer hover:scale-110 transition-transform`} onClick={() => navigate('/market')} />
-      
       <div className="relative flex items-center justify-center">
         {isAuthenticated ? (
-          <div 
-            className={`${iconSize} rounded-full border-2 border-[#78a19b] overflow-hidden cursor-pointer hover:ring-4 ring-[#78a19b]/20 transition-all`}
-            onClick={() => setShowProfileMenu(!showProfileMenu)}
-          >
-            <img 
-              src={user?.profileImageUrl || profileIcon} 
-              alt="Profile" 
-              className="w-full h-full object-cover"
-              onError={(e) => { e.target.src = profileIcon; }} 
-            />
+          <div className={`${iconSize} rounded-full border-2 border-[#78a19b] overflow-hidden cursor-pointer hover:ring-4 ring-[#78a19b]/20 transition-all`} onClick={() => setShowProfileMenu(!showProfileMenu)}>
+            <img src={user?.profileImageUrl || profileIcon} alt="Profile" className="w-full h-full object-cover" onError={(e) => { e.target.src = profileIcon; }} />
           </div>
         ) : (
-          <img 
-            src={profileIcon} 
-            alt="Profile" 
-            className={`${iconSize} cursor-pointer hover:scale-110 transition-transform`} 
-            onClick={() => setShowProfileMenu(!showProfileMenu)} 
-          />
+          <img src={profileIcon} alt="Profile" className={`${iconSize} cursor-pointer hover:scale-110 transition-transform`} onClick={() => setShowProfileMenu(!showProfileMenu)} />
         )}
 
         {showProfileMenu && (
@@ -156,19 +138,15 @@ const ActionIcons = ({ favIcon, cartIcon, profileIcon, showProfileMenu, setShowP
               <>
                 <div className="px-5 py-2 mb-2 border-b border-gray-50">
                   <p className="text-[10px] text-gray-400 uppercase font-black">{t('nav.welcome', 'Welcome')}</p>
-                  <p className="text-sm md:text-md font-bold text-[#363636] truncate">{user?.userName || 'User'}</p>
+                  <p className="text-sm font-bold text-[#363636] truncate">{user?.userName || 'User'}</p>
                 </div>
-                <button onClick={() => {navigate('/profile'); setShowProfileMenu(false);}} className="w-full px-5 py-2.5 hover:bg-gray-50 font-bold text-start text-sm md:text-base">
-                  {t('nav.profile', 'Profile')}
-                </button>
-                <button onClick={() => {logout(); setShowProfileMenu(false);}} className="w-full px-5 py-2.5 hover:bg-red-50 text-red-500 font-bold text-start text-sm md:text-base">
-                  {t('nav.logout', 'Log Out')}
-                </button>
+                <button onClick={() => {navigate('/profile'); setShowProfileMenu(false);}} className="w-full px-5 py-2.5 hover:bg-gray-50 font-bold text-start text-sm">{t('nav.profile', 'Profile')}</button>
+                <button onClick={() => {logout(); setShowProfileMenu(false);}} className="w-full px-5 py-2.5 hover:bg-red-50 text-red-500 font-bold text-start text-sm">{t('nav.logout', 'Log Out')}</button>
               </>
             ) : (
               <div className="flex flex-col">
-                <button onClick={() => {navigate('/signin'); setShowProfileMenu(false);}} className="w-full px-5 py-2.5 hover:bg-gray-50 font-bold text-start text-sm md:text-base">{t('nav.sign_in', 'Sign In')}</button>
-                <button onClick={() => {navigate('/signup'); setShowProfileMenu(false);}} className="w-full px-5 py-2.5 hover:bg-gray-50 text-[#78a19b] font-bold text-start text-sm md:text-base">{t('nav.sign_up', 'Sign Up')}</button>
+                <button onClick={() => {navigate('/signin'); setShowProfileMenu(false);}} className="w-full px-5 py-2.5 hover:bg-gray-50 font-bold text-start text-sm">{t('nav.sign_in', 'Sign In')}</button>
+                <button onClick={() => {navigate('/signup'); setShowProfileMenu(false);}} className="w-full px-5 py-2.5 hover:bg-gray-50 text-[#78a19b] font-bold text-start text-sm">{t('nav.sign_up', 'Sign Up')}</button>
               </div>
             )}
           </div>
