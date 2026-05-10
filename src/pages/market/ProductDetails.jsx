@@ -4,7 +4,6 @@ import { marketService } from '../../services/marketService';
 import { AuthContext } from '../../context/AuthContext'; 
 import Footer from '../../components/layout/Footer';
 
-// 1. تعريف الـ DetailItem Component
 const DetailItem = ({ label, value, color = "text-gray-500" }) => (
   <div className="flex flex-col gap-1">
     <span className="text-gray-400 text-sm font-bold uppercase tracking-wider">{label}</span>
@@ -16,12 +15,8 @@ const ProductDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   
-  // جلب البيانات من الـ Context
   const { user, isAuthenticated, isInitialLoad } = useContext(AuthContext); 
   
-  // --- [تعديل جوهري] ---
-  // نحاول نجيب الـ ID من الـ user object، لو مش موجود نجيبه من الـ localStorage
-  // بنشيك على "userId" أو "id" أو حتى "user" كـ string
   const getUserId = () => {
     if (user?.id) return user.id;
     if (user?.userId) return user.userId;
@@ -37,13 +32,17 @@ const ProductDetails = () => {
   const [quantity, setQuantity] = useState(1);
   const [isFavorite, setIsFavorite] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
+  const [newReview, setNewReview] = useState({ rating: 5, comment: '', name: '', email: '' });
+  const [submitting, setSubmitting] = useState(false);
 
-  // --- [دالة الإضافة للسلة المعدلة] ---
+  const calculateAverageRating = (reviews) => {
+    if (!reviews || reviews.length === 0) return 0;
+    const total = reviews.reduce((acc, rev) => acc + (Number(rev.rating) || 0), 0);
+    return (total / reviews.length).toFixed(1);
+  };
+
   const handleAddToCart = async () => {
-    // لو لسه السيستم بيحمل الداتا الأساسية، ننتظر
     if (isInitialLoad) return;
-
-    // تشيك أخير: لو مفيش ID ومفيش توكن في الـ storage يبقى فعلاً مش مسجل دخول
     const token = localStorage.getItem("token") || localStorage.getItem("accessToken");
     
     if (!currentUserId && !token) {
@@ -54,7 +53,6 @@ const ProductDetails = () => {
 
     try {
       setIsAdding(true);
-      // لو الـ currentUserId لسه مجاش من الـ Context بس التوكن موجود، بنحاول نستخدم الـ ID من الـ Storage
       const finalUserId = currentUserId || localStorage.getItem("userId");
       
       if (!finalUserId) {
@@ -80,17 +78,50 @@ const ProductDetails = () => {
       return;
     }
     try {
-      const idToSend = product.id; 
+      const idToSend = product.itemId || product.id || id; 
       if (isFavorite) {
         await marketService.removeFromFavorites(idToSend);
         setIsFavorite(false);
       } else {
         await marketService.addToFavorites(idToSend);
         setIsFavorite(true);
-        alert("Added to favorites! ❤️");
       }
     } catch (error) {
       console.error("Error toggling favorite:", error);
+    }
+  };
+
+  const getReviewerName = (rev) => {
+    return rev.userName || rev.name || rev.user || "Anonymous";
+  };
+
+  const handleSubmitReview = async (e) => {
+    e.preventDefault();
+    setSubmitting(true);
+    try {
+      const response = await marketService.addProductReview(id, newReview);
+      
+      if (response.status === 200 || response.status === 201) {
+        const addedReview = { 
+          userName: newReview.name,
+          name: newReview.name,
+          comment: newReview.comment, 
+          rating: newReview.rating 
+        };
+
+        setProduct(prev => ({
+          ...prev,
+          reviews: [...(prev.reviews || []), addedReview]
+        }));
+        
+        setNewReview({ rating: 5, comment: '', name: '', email: '' });
+        alert("Thank you! Your review has been added. ⭐");
+      }
+    } catch (error) {
+      console.error("Error adding review:", error);
+      alert("Something went wrong.");
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -105,7 +136,6 @@ const ProductDetails = () => {
         }
       } catch (error) {
         console.error("Fetch Error:", error.message);
-        setProduct(null);
       } finally {
         setLoading(false);
       }
@@ -129,21 +159,17 @@ const ProductDetails = () => {
     </div>
   );
 
+  const currentAverage = calculateAverageRating(product.reviews);
+
   return (
     <div className="flex flex-col min-h-screen bg-white font-sans">
       <main className="max-w-[1200px] mx-auto w-full px-6 md:px-10 py-10 md:py-16 flex-grow">
-        <div className="flex flex-col md:flex-row gap-10 md:gap-16 mb-16 animate-fadeIn">
-          
-          {/* Gallery Section */}
+        <div className="flex flex-col md:flex-row gap-10 md:gap-16 mb-16">
           <div className="flex gap-4">
             <div className="flex flex-col gap-3">
               {[1, 2].map((i) => (
                 <div key={i} className={`w-16 h-16 md:w-20 md:h-20 border-2 ${i === 1 ? 'border-[#78a19b]' : 'border-gray-100'} rounded-xl overflow-hidden p-1 bg-[#78a19b]/10`}>
-                  <img 
-                    src={product.imageUrl || 'https://via.placeholder.com/100?text=Pet'} 
-                    alt="thumb" 
-                    className="w-full h-full object-contain mix-blend-multiply" 
-                  />
+                  <img src={product.imageUrl || 'https://via.placeholder.com/100'} alt="thumb" className="w-full h-full object-contain" />
                 </div>
               ))}
             </div>
@@ -155,37 +181,27 @@ const ProductDetails = () => {
               >
                 {isFavorite ? '❤️' : '♡'}
               </button>
-              
-              <img 
-                src={product.imageUrl || 'https://via.placeholder.com/400?text=No+Image'} 
-                alt={product.name} 
-                className="max-h-full max-w-full object-contain mix-blend-multiply drop-shadow-2xl"
-              />
+              <img src={product.imageUrl} alt={product.name} className="max-h-full max-w-full object-contain drop-shadow-2xl" />
             </div>
           </div>
 
-          {/* Info Section */}
           <div className="flex-1 pt-2">
-            <h1 className="text-3xl md:text-4xl font-bold text-[#363636] mb-4 leading-tight">{product.name}</h1>
-            
+            <h1 className="text-3xl font-bold text-[#363636] mb-4">{product.name}</h1>
             <div className="flex items-center gap-2 mb-6">
               <span className="text-[#FFB800] text-xl">★</span>
               <span className="text-gray-400 font-bold text-sm">
-                ( 5.0 ) ( {product.reviews?.length || 0} Reviews )
+                ( {currentAverage} ) ( {product.reviews?.length || 0} Reviews )
               </span>
             </div>
-
             <p className="text-3xl font-black text-[#78a19b] mb-8">{product.price} EGP</p>
-            
             <div className="flex items-center gap-6 mb-10">
               <span className="font-bold text-gray-700">Quantity:</span>
-              <div className="flex items-center gap-5 bg-gray-50 px-6 py-2.5 rounded-full border border-gray-100 shadow-sm">
-                <button onClick={() => setQuantity(q => Math.max(1, q-1))} className="text-xl font-bold text-gray-400 hover:text-black">⊖</button>
-                <span className="font-bold text-lg min-w-[24px] text-center">{quantity < 10 ? `0${quantity}` : quantity}</span>
-                <button onClick={() => setQuantity(q => q+1)} className="text-xl font-bold text-gray-400 hover:text-black">⊕</button>
+              <div className="flex items-center gap-5 bg-gray-50 px-6 py-2.5 rounded-full border border-gray-100">
+                <button onClick={() => setQuantity(q => Math.max(1, q-1))} className="text-xl font-bold text-gray-400">⊖</button>
+                <span className="font-bold text-lg">{quantity < 10 ? `0${quantity}` : quantity}</span>
+                <button onClick={() => setQuantity(q => q+1)} className="text-xl font-bold text-gray-400">⊕</button>
               </div>
             </div>
-
             <div className="flex gap-4">
               <button className="flex-1 bg-[#4A4A4A] text-white py-4 rounded-2xl font-bold text-lg hover:bg-black transition-all shadow-lg active:scale-95">
                 Buy Now
@@ -203,27 +219,18 @@ const ProductDetails = () => {
           </div>
         </div>
 
-        {/* Tabs Section */}
         <div className="w-full">
-          <div className="flex border-b border-gray-100 mb-10 overflow-x-auto scrollbar-hide">
-            <button 
-              onClick={() => setActiveTab('details')} 
-              className={`px-10 py-4 font-bold text-lg transition-all whitespace-nowrap ${activeTab === 'details' ? 'text-[#363636] border-b-4 border-[#78a19b]' : 'text-gray-300 hover:text-gray-400'}`}
-            >
-              Product Details
-            </button>
-            <button 
-              onClick={() => setActiveTab('reviews')} 
-              className={`px-10 py-4 font-bold text-lg transition-all whitespace-nowrap ${activeTab === 'reviews' ? 'text-[#363636] border-b-4 border-[#78a19b]' : 'text-gray-300 hover:text-gray-400'}`}
-            >
+          <div className="flex border-b border-gray-100 mb-10">
+            <button onClick={() => setActiveTab('details')} className={`px-10 py-4 font-bold text-lg ${activeTab === 'details' ? 'text-[#363636] border-b-4 border-[#78a19b]' : 'text-gray-300'}`}>Product Details</button>
+            <button onClick={() => setActiveTab('reviews')} className={`px-10 py-4 font-bold text-lg ${activeTab === 'reviews' ? 'text-[#363636] border-b-4 border-[#78a19b]' : 'text-gray-300'}`}>
               Reviews ({product.reviews?.length || 0})
             </button>
           </div>
 
           <div className="min-h-[300px]">
             {activeTab === 'details' ? (
-              <div className="animate-fadeIn space-y-10">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-20 gap-y-6 max-w-3xl bg-gray-50/50 p-8 rounded-[30px] border border-gray-50">
+              <div className="space-y-10 animate-fadeIn">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-20 gap-y-6 max-w-3xl bg-gray-50/50 p-8 rounded-[30px]">
                   <DetailItem label="Category" value={product.category} />
                   <DetailItem label="Brand" value={product.brand} />
                   <DetailItem label="Target Pet" value={product.petType} />
@@ -242,30 +249,70 @@ const ProductDetails = () => {
                 </div>
               </div>
             ) : (
-              <div className="animate-fadeIn grid grid-cols-1 md:grid-cols-2 gap-6">
-                {product.reviews && product.reviews.length > 0 ? (
-                  product.reviews.map((rev, i) => (
-                    <div key={i} className="flex gap-5 p-6 bg-white border border-gray-100 rounded-[30px] shadow-sm hover:shadow-md">
-                      <div className="w-14 h-14 bg-[#78a19b]/20 rounded-full flex items-center justify-center shrink-0 overflow-hidden">
-                        <img 
-                          src={`https://ui-avatars.com/api/?name=${rev.userName || 'User'}&background=78a19b&color=fff&bold=true`} 
-                          alt="user" 
-                        />
-                      </div>
-                      <div>
-                        <div className="flex items-center gap-2 mb-1">
-                          <h4 className="font-bold text-[#363636]">{rev.userName || 'Anonymous'}</h4>
-                          <span className="text-[#FFB800] text-xs">★★★★★</span>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-12 animate-fadeIn">
+                <div className="space-y-6">
+                  {product.reviews && product.reviews.length > 0 ? (
+                    product.reviews.map((rev, i) => {
+                      const displayName = getReviewerName(rev);
+                      return (
+                        <div key={i} className="flex gap-4 p-5 bg-white border border-gray-100 rounded-[25px] shadow-sm">
+                          <div className="w-14 h-14 bg-gray-100 rounded-full shrink-0 overflow-hidden">
+                            <img src={`https://ui-avatars.com/api/?name=${displayName}&background=78a19b&color=fff`} alt="user" />
+                          </div>
+                          <div>
+                            <div className="flex items-center gap-2 mb-1">
+                              <h4 className="font-bold text-[#363636]">{displayName}</h4>
+                              <span className="text-[#FFB800] text-xs">★ ( {rev.rating || 0} )</span>
+                            </div>
+                            <p className="text-gray-500 text-sm leading-relaxed">{rev.comment}</p>
+                          </div>
                         </div>
-                        <p className="text-gray-500 text-sm leading-relaxed">{rev.comment}</p>
+                      );
+                    })
+                  ) : (
+                    <p className="text-gray-400 italic">No reviews yet.</p>
+                  )}
+                </div>
+
+                <div className="bg-white">
+                  <h3 className="text-xl font-bold text-[#363636] mb-6">Add Review</h3>
+                  <form onSubmit={handleSubmitReview} className="space-y-5">
+                    <div>
+                      <label className="text-xs font-bold text-gray-400 uppercase mb-2 block">Rating</label>
+                      <div className="flex gap-1 text-[#FFB800] text-2xl">
+                        {[1, 2, 3, 4, 5].map(star => (
+                          <span key={star} className="cursor-pointer" onClick={() => setNewReview({...newReview, rating: star})}>
+                            {star <= newReview.rating ? '★' : '☆'}
+                          </span>
+                        ))}
                       </div>
                     </div>
-                  ))
-                ) : (
-                  <div className="col-span-full text-center py-20 bg-gray-50 rounded-[40px] border-2 border-dashed border-gray-200">
-                    <p className="text-gray-400 font-medium italic">Be the first to review this product!</p>
-                  </div>
-                )}
+                    <input 
+                      type="text" required placeholder="Name"
+                      className="w-full bg-gray-50 rounded-xl p-4 outline-none"
+                      value={newReview.name}
+                      onChange={(e) => setNewReview({...newReview, name: e.target.value})}
+                    />
+                    <input 
+                      type="email" required placeholder="Email"
+                      className="w-full bg-gray-50 rounded-xl p-4 outline-none"
+                      value={newReview.email}
+                      onChange={(e) => setNewReview({...newReview, email: e.target.value})}
+                    />
+                    <textarea 
+                      required rows="4" placeholder="Review"
+                      className="w-full bg-gray-50 rounded-xl p-4 outline-none resize-none"
+                      value={newReview.comment}
+                      onChange={(e) => setNewReview({...newReview, comment: e.target.value})}
+                    ></textarea>
+                    <button 
+                      disabled={submitting}
+                      className="w-full bg-[#4A4A4A] text-white py-4 rounded-xl font-bold"
+                    >
+                      {submitting ? 'Submitting...' : 'Submit'}
+                    </button>
+                  </form>
+                </div>
               </div>
             )}
           </div>
