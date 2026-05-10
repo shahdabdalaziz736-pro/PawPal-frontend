@@ -217,4 +217,10 @@ export const removeFromFavoritesAPI = (type, itemId) => {
   const cleanId = getCleanId(itemId);
   return API.delete(`/favourites/${type}/${cleanId}`);
 };
+
+
+//shahd checkout
+export const processCheckoutAPI = (checkoutData) => API.post("/api/v1/orders/checkout", checkoutData).then(res => res.data);
+
+
 export default API;

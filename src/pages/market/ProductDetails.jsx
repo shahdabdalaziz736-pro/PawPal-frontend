@@ -1,6 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useContext } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { marketService } from '../../services/marketService';
+import { AuthContext } from '../../context/AuthContext'; 
 import Footer from '../../components/layout/Footer';
 
 // 1. تعريف الـ DetailItem Component
@@ -14,17 +15,72 @@ const DetailItem = ({ label, value, color = "text-gray-500" }) => (
 const ProductDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  
+  // جلب البيانات من الـ Context
+  const { user, isAuthenticated, isInitialLoad } = useContext(AuthContext); 
+  
+  // --- [تعديل جوهري] ---
+  // نحاول نجيب الـ ID من الـ user object، لو مش موجود نجيبه من الـ localStorage
+  // بنشيك على "userId" أو "id" أو حتى "user" كـ string
+  const getUserId = () => {
+    if (user?.id) return user.id;
+    if (user?.userId) return user.userId;
+    const savedId = localStorage.getItem("userId");
+    return savedId;
+  };
+
+  const currentUserId = getUserId();
+
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('details');
   const [quantity, setQuantity] = useState(1);
-  const [isFavorite, setIsFavorite] = useState(false); // State للمفضلة
+  const [isFavorite, setIsFavorite] = useState(false);
+  const [isAdding, setIsAdding] = useState(false);
 
-  // 2. Logic المفضلة الموحد
-  const handleToggleFavorite = async () => {
+  // --- [دالة الإضافة للسلة المعدلة] ---
+  const handleAddToCart = async () => {
+    // لو لسه السيستم بيحمل الداتا الأساسية، ننتظر
+    if (isInitialLoad) return;
+
+    // تشيك أخير: لو مفيش ID ومفيش توكن في الـ storage يبقى فعلاً مش مسجل دخول
+    const token = localStorage.getItem("token") || localStorage.getItem("accessToken");
+    
+    if (!currentUserId && !token) {
+      alert("Please login first to add items to your cart! 🐾");
+      navigate('/login');
+      return;
+    }
+
     try {
-      const idToSend = product.itemId || product.id || id; 
+      setIsAdding(true);
+      // لو الـ currentUserId لسه مجاش من الـ Context بس التوكن موجود، بنحاول نستخدم الـ ID من الـ Storage
+      const finalUserId = currentUserId || localStorage.getItem("userId");
       
+      if (!finalUserId) {
+        alert("Session expired. Please login again.");
+        navigate('/login');
+        return;
+      }
+
+      await marketService.addToCart(finalUserId, product.id, quantity);
+      alert(`🎉 Added ${quantity} of ${product.name} to your cart!`);
+    } catch (error) {
+      console.error("Cart Error:", error);
+      const errorMsg = error.response?.data?.message || "Failed to add to cart. Please try again!";
+      alert(errorMsg);
+    } finally {
+      setIsAdding(false);
+    }
+  };
+
+  const handleToggleFavorite = async () => {
+    if (!currentUserId) {
+      alert("Please login to manage your favorites. ❤️");
+      return;
+    }
+    try {
+      const idToSend = product.id; 
       if (isFavorite) {
         await marketService.removeFromFavorites(idToSend);
         setIsFavorite(false);
@@ -35,7 +91,6 @@ const ProductDetails = () => {
       }
     } catch (error) {
       console.error("Error toggling favorite:", error);
-      alert("Please login to manage your favorites.");
     }
   };
 
@@ -44,12 +99,9 @@ const ProductDetails = () => {
       try {
         setLoading(true);
         if (!id) throw new Error("No product ID found");
-
         const response = await marketService.getProductById(id);
-        
         if (response && response.data) {
           setProduct(response.data);
-          // تقدري هنا تضيفي check لو المنتج أصلاً في المفضلة لو الباك إند بيدعم ده
         }
       } catch (error) {
         console.error("Fetch Error:", error.message);
@@ -58,7 +110,6 @@ const ProductDetails = () => {
         setLoading(false);
       }
     };
-
     fetchProductData();
   }, [id]);
 
@@ -72,10 +123,7 @@ const ProductDetails = () => {
   if (!product) return (
     <div className="text-center py-40">
       <h2 className="text-3xl font-bold text-red-400 mb-4">Oops! Product Not Found</h2>
-      <button 
-        onClick={() => navigate('/market')}
-        className="bg-[#4A4A4A] text-white px-8 py-2 rounded-xl font-bold hover:bg-black transition-all"
-      >
+      <button onClick={() => navigate('/market')} className="bg-[#4A4A4A] text-white px-8 py-2 rounded-xl font-bold hover:bg-black transition-all">
         Back to Market
       </button>
     </div>
@@ -101,7 +149,6 @@ const ProductDetails = () => {
             </div>
             
             <div className="w-full md:w-[450px] h-[300px] md:h-[400px] bg-[#78a19b]/40 rounded-[30px] flex items-center justify-center p-8 md:p-12 relative shadow-inner">
-              {/* زر القلب المربوط بالـ Logic */}
               <button 
                 onClick={handleToggleFavorite}
                 className={`absolute top-6 right-6 text-3xl transition-all hover:scale-125 ${isFavorite ? 'text-red-500' : 'text-white drop-shadow-md'}`}
@@ -143,11 +190,14 @@ const ProductDetails = () => {
               <button className="flex-1 bg-[#4A4A4A] text-white py-4 rounded-2xl font-bold text-lg hover:bg-black transition-all shadow-lg active:scale-95">
                 Buy Now
               </button>
+              
               <button 
-                onClick={() => alert("Added to Cart!")}
-                className="bg-[#78a19b]/20 p-4 rounded-2xl text-2xl text-[#78a19b] hover:bg-[#78a19b] hover:text-white transition-all"
+                onClick={handleAddToCart}
+                disabled={isAdding}
+                className={`bg-[#78a19b]/20 p-4 rounded-2xl text-2xl text-[#78a19b] hover:bg-[#78a19b] hover:text-white transition-all shadow-sm active:scale-90 ${isAdding ? 'opacity-50 cursor-not-allowed' : ''}`}
+                title="Add to Cart"
               >
-                🛒
+                {isAdding ? '⏳' : '🛒'}
               </button>
             </div>
           </div>
@@ -187,7 +237,7 @@ const ProductDetails = () => {
                     Description
                   </h3>
                   <p className="text-gray-500 leading-relaxed text-lg italic bg-white p-2">
-                    {product.description || "The best choice for your furry friend. High quality ingredients and great taste."}
+                    {product.description || "The best choice for your furry friend."}
                   </p>
                 </div>
               </div>

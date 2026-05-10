@@ -33,7 +33,6 @@ const Navbar = () => {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       if (location.pathname !== '/') navigate('/');
     } 
-    // إضافة "about" للقائمة التي تبحث عن سكشن داخل اللاندينج
     else if (['care', 'health', 'videos', 'about'].includes(item)) {
       const sectionId = `${item}-section`;
       
@@ -45,7 +44,6 @@ const Navbar = () => {
           window.scrollTo({ top: elementPosition - offset, behavior: 'smooth' });
         }
       } else {
-        // لو المستخدم في صفحة تانية يرجع للرئيسية الأول وبعدين يروح للسكشن
         navigate('/');
         setTimeout(() => {
           const element = document.getElementById(sectionId);
@@ -107,7 +105,8 @@ const Navbar = () => {
           <div className="w-[1px] h-4 bg-gray-300 mx-2 shadow-sm"></div>
           <div className="flex gap-3">
              <img src={favIcon} className="w-5 h-5 cursor-pointer" onClick={() => navigate('/favorites')} />
-             <img src={cartIcon} className="w-5 h-5 cursor-pointer" onClick={() => navigate('/market')} />
+             {/* تعديل الكارت في الكبسولة يروح لـ check */}
+             <img src={cartIcon} className="w-5 h-5 cursor-pointer" onClick={() => navigate('/check')} />
           </div>
         </nav>
       </div>
@@ -122,7 +121,8 @@ const ActionIcons = ({ favIcon, cartIcon, profileIcon, showProfileMenu, setShowP
   return (
     <div className="flex items-center gap-2 md:gap-4">
       <img src={favIcon} alt="Fav" className={`${iconSize} cursor-pointer hover:scale-110 transition-transform`} onClick={() => navigate('/favorites')} />
-      <img src={cartIcon} alt="Cart" className={`${iconSize} cursor-pointer hover:scale-110 transition-transform`} onClick={() => navigate('/market')} />
+      {/* تعديل الكارت في الـ ActionIcons يروح لـ check */}
+      <img src={cartIcon} alt="Cart" className={`${iconSize} cursor-pointer hover:scale-110 transition-transform`} onClick={() => navigate('/check')} />
       <div className="relative flex items-center justify-center">
         {isAuthenticated ? (
           <div className={`${iconSize} rounded-full border-2 border-[#78a19b] overflow-hidden cursor-pointer hover:ring-4 ring-[#78a19b]/20 transition-all`} onClick={() => setShowProfileMenu(!showProfileMenu)}>

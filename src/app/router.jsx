@@ -19,8 +19,9 @@ import HealthProfile from "../pages/health/HealthProfile";
 import VideoLibrary from "../pages/Videos/VideoLibrary";
 import Market from "../pages/market/Market";
 import CareFrame from "../components/sections/CareFrame";
+import Check from "../pages/auth/check"; // استيراد صفحة الشيك اللي في الصور
 
-// استيرادات منار وجنى (تأكدي من صحة المسارات في جهازك)
+// استيرادات منار وجنى
 import ProductDetails from "../pages/market/ProductDetails";
 import Favorites from "../pages/Favorites/Favorites"; 
 import PetDetails from "../pages/profile/PetDetails";
@@ -49,6 +50,9 @@ export default function Router() {
 
         {/* --- المسارات المحمية (Protected) --- */}
         
+        {/* صفحة الشيك - ضفتها هنا تحت الحماية */}
+        <Route path="/check" element={<PrivateRoute><Check /></PrivateRoute>} />
+
         {/* قسم الرعاية (Care) */}
         <Route path="/care-frame" element={<PrivateRoute><CareFrame /></PrivateRoute>} />
         <Route path="/care" element={<PrivateRoute><Care /></PrivateRoute>} />
