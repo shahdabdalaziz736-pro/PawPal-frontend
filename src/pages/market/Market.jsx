@@ -1,22 +1,21 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import { marketService } from "../../services/marketService";
 import Footer from "../../components/layout/Footer";
-import axios from "axios"; // السطر ده كان ناقص
-//Jana======================================
-import { AuthContext } from "../../context/AuthContext"; // استيراد الـ Context
-import { useContext } from "react";
+import axios from "axios";
+import { AuthContext } from "../../context/AuthContext";
 
 const Market = () => {
-  //=Jana=========================
   const { user } = useContext(AuthContext);
   const navigate = useNavigate();
 
-  // ✅ فصلنا الإيميل عن الـ navigate
   const currentUserEmail = user?.email;
-
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  
+  // ✅ رابط بديل مستقر جداً PawPal
+  const FALLBACK_IMG = "https://placehold.co/400x400/8DA9A6/FFF?text=PawPal";
+
   const [filters, setFilters] = useState({
     search: "",
     petType: "",
@@ -31,23 +30,19 @@ const Market = () => {
     fetchProducts();
   }, [filters]);
 
-  // ===========Jana=================
   const handleAddToCart = async (product) => {
-    // 1. التأكد أن المستخدم مسجل دخول
     if (!currentUserEmail) {
       alert("يرجى تسجيل الدخول أولاً");
       return;
     }
 
     try {
-      // 2. تحضير البيانات بالشكل اللي الباك مستنيه (AddToCartRequest)
       const requestData = {
-        email: currentUserEmail, // بعتنا الإيميل بدل الـ ID
-        productId: product.id, // معرف المنتج
-        quantity: 1, // الكمية
+        email: currentUserEmail,
+        productId: product.id,
+        quantity: 1,
       };
 
-      // 3. إرسال الطلب للـ URL اللي حددتيه في الـ Controller
       const response = await axios.post(
         "http://localhost:8092/api/v1/cart/add",
         requestData,
@@ -62,7 +57,6 @@ const Market = () => {
     }
   };
 
-  // --- دالة حساب التقييم الحقيقي ---
   const calculateAverageRating = (reviews) => {
     if (!reviews || reviews.length === 0) return "0.0";
     const total = reviews.reduce(
@@ -151,11 +145,15 @@ const Market = () => {
                         ♡
                       </button>
                       <img
-                        src={product.imageUrl}
+                        src={product.imageUrl || product.image || FALLBACK_IMG}
                         alt={product.name}
                         className="max-h-full max-w-full object-contain mix-blend-multiply transform group-hover:scale-110 transition-transform duration-500"
                         onError={(e) => {
-                          e.target.src = "https://via.placeholder.com/300?text=No+Image";
+                          // ✅ كسر الـ Loop فوراً لو الصورة البديلة فشلت
+                          if (e.target.src !== FALLBACK_IMG) {
+                            e.target.onerror = null; 
+                            e.target.src = FALLBACK_IMG;
+                          }
                         }}
                       />
                     </div>
