@@ -1,8 +1,6 @@
-import React, { useState, useEffect, useContext } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { marketService } from '../../services/marketService';
-import { checkoutService } from '../../services/checkoutService'; // إضافة ملف السيرفس الجديد
-import { AuthContext } from '../../context/AuthContext'; 
 import Footer from '../../components/layout/Footer';
 
 const DetailItem = ({ label, value, color = "text-gray-500" }) => (
@@ -16,26 +14,12 @@ const ProductDetails = () => {
   const { id } = useParams();
   const navigate = useNavigate();
   
-  const { user, isAuthenticated, isInitialLoad } = useContext(AuthContext); 
-  
-  const getUserId = () => {
-    if (user?.id) return user.id;
-    if (user?.userId) return user.userId;
-    const savedId = localStorage.getItem("userId");
-    return savedId;
-  };
-
-  const currentUserId = getUserId();
-
   const [product, setProduct] = useState(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('details');
   const [quantity, setQuantity] = useState(1);
   const [isFavorite, setIsFavorite] = useState(false);
-  const [isAdding, setIsAdding] = useState(false);
-  const [newReview, setNewReview] = useState({ rating: 5, comment: '', name: '', email: '' });
 
-  // التعديل هنا: المسميات تطابق الـ Request في الـ Spring Boot
   const [newReview, setNewReview] = useState({ 
     rating: 5, 
     comment: '', 
@@ -50,46 +34,7 @@ const ProductDetails = () => {
     return (total / reviews.length).toFixed(1);
   };
 
-  // --- التعديل هنا لاستخدام checkoutService ---
-  const handleAddToCart = async () => {
-    if (isInitialLoad) return;
-    
-    // التحقق من التوكن
-    const token = localStorage.getItem("token") || localStorage.getItem("accessToken");
-    
-    if (!currentUserId && !token) {
-      alert("Please login first to add items to your cart! 🐾");
-      navigate('/login');
-      return;
-    }
-
-    try {
-      setIsAdding(true);
-      const finalUserId = currentUserId || localStorage.getItem("userId");
-      
-      if (!finalUserId) {
-        alert("Session expired. Please login again.");
-        navigate('/login');
-        return;
-      }
-
-      // استخدام السيرفس الجديد المنظم
-      await checkoutService.addToCart(finalUserId, product.id, quantity);
-      alert(`🎉 Added ${quantity} of ${product.name} to your cart!`);
-    } catch (error) {
-      console.error("Cart Error:", error);
-      const errorMsg = error.message || "Failed to add to cart. Please try again!";
-      alert(errorMsg);
-    } finally {
-      setIsAdding(false);
-    }
-  };
-
   const handleToggleFavorite = async () => {
-    if (!currentUserId) {
-      alert("Please login to manage your favorites. ❤️");
-      return;
-    }
     try {
       const idToSend = product.itemId || product.id || id; 
       if (isFavorite) {
@@ -105,8 +50,6 @@ const ProductDetails = () => {
   };
 
   const getReviewerName = (rev) => {
-    return rev.userName || rev.name || rev.user || "Anonymous";
-    // الترتيب الصحيح لاستلام الاسم من الباك إند
     return rev.userName || rev.name || "Anonymous";
   };
 
@@ -114,13 +57,10 @@ const ProductDetails = () => {
     e.preventDefault();
     setSubmitting(true);
     try {
-      // إرسال الـ newReview (الذي يحتوي الآن على userName و userEmail)
       const response = await marketService.addProductReview(id, newReview);
       
       if (response.status === 200 || response.status === 201) {
         const addedReview = { 
-          userName: newReview.name,
-          name: newReview.name,
           userName: newReview.userName, 
           comment: newReview.comment, 
           rating: newReview.rating 
@@ -131,7 +71,6 @@ const ProductDetails = () => {
           reviews: [...(prev.reviews || []), addedReview]
         }));
         
-        // إعادة تهيئة الفورم بالمسميات الجديدة
         setNewReview({ rating: 5, comment: '', userName: '', userEmail: '' });
         alert("Thank you! Your review has been added. ⭐");
       }
@@ -147,7 +86,6 @@ const ProductDetails = () => {
     const fetchProductData = async () => {
       try {
         setLoading(true);
-        if (!id) throw new Error("No product ID found");
         const response = await marketService.getProductById(id);
         if (response && response.data) {
           setProduct(response.data);
@@ -170,31 +108,27 @@ const ProductDetails = () => {
 
   if (!product) return (
     <div className="text-center py-40">
-      <h2 className="text-3xl font-bold text-red-400 mb-4">Oops! Product Not Found</h2>
-      <button onClick={() => navigate('/market')} className="bg-[#4A4A4A] text-white px-8 py-2 rounded-xl font-bold hover:bg-black transition-all">
-        Back to Market
-      </button>
+      <h2 className="text-3xl font-bold text-red-400 mb-4">Product Not Found</h2>
+      <button onClick={() => navigate('/market')} className="bg-[#4A4A4A] text-white px-8 py-2 rounded-xl font-bold">Back</button>
     </div>
   );
 
   const currentAverage = calculateAverageRating(product.reviews);
 
   return (
-    <div className="flex flex-col min-h-screen bg-white font-sans">
-      <main className="max-w-[1200px] mx-auto w-full px-6 md:px-10 py-10 md:py-16 flex-grow">
-        <div className="flex flex-col md:flex-row gap-10 md:gap-16 mb-16">
-          <div className="flex gap-4">
-            <div className="flex flex-col gap-3">
-              <div className="w-16 h-16 md:w-20 md:h-20 border-2 border-[#78a19b] rounded-xl overflow-hidden p-1 bg-[#78a19b]/10">
+    <div className="flex flex-col min-h-screen bg-white font-sans overflow-x-hidden">
+      <main className="max-w-[1200px] mx-auto w-full px-4 md:px-10 py-10 md:py-16 flex-grow">
+        
+        {/* Main Info Section */}
+        <div className="flex flex-col lg:flex-row gap-10 md:gap-16 mb-16">
+          <div className="flex flex-col sm:flex-row gap-4">
+            <div className="flex flex-row sm:flex-col gap-3 order-2 sm:order-1">
+              <div className="w-16 h-16 md:w-20 md:h-20 border-2 border-[#78a19b] rounded-xl overflow-hidden p-1 bg-[#78a19b]/10 shrink-0">
                 <img src={product.imageUrl || 'https://via.placeholder.com/100'} alt="thumb" className="w-full h-full object-contain" />
               </div>
             </div>
-            
-            <div className="w-full md:w-[450px] h-[300px] md:h-[400px] bg-[#78a19b]/40 rounded-[30px] flex items-center justify-center p-8 md:p-12 relative shadow-inner">
-              <button 
-                onClick={handleToggleFavorite}
-                className={`absolute top-6 right-6 text-3xl transition-all hover:scale-125 ${isFavorite ? 'text-red-500' : 'text-white drop-shadow-md'}`}
-              >
+            <div className="w-full lg:w-[450px] h-[300px] md:h-[400px] bg-[#78a19b]/40 rounded-[30px] flex items-center justify-center p-8 relative shadow-inner order-1 sm:order-2">
+              <button onClick={handleToggleFavorite} className={`absolute top-6 right-6 text-3xl transition-transform active:scale-125 ${isFavorite ? 'text-red-500' : 'text-white'}`}>
                 {isFavorite ? '❤️' : '♡'}
               </button>
               <img src={product.imageUrl} alt={product.name} className="max-h-full max-w-full object-contain drop-shadow-2xl" />
@@ -202,7 +136,7 @@ const ProductDetails = () => {
           </div>
 
           <div className="flex-1 pt-2">
-            <h1 className="text-3xl font-bold text-[#363636] mb-4">{product.name}</h1>
+            <h1 className="text-2xl md:text-3xl font-bold text-[#363636] mb-4">{product.name}</h1>
             <div className="flex items-center gap-2 mb-6">
               <span className="text-[#FFB800] text-xl">★</span>
               <span className="text-gray-400 font-bold text-sm">
@@ -218,27 +152,18 @@ const ProductDetails = () => {
                 <button onClick={() => setQuantity(q => q+1)} className="text-xl font-bold text-gray-400">⊕</button>
               </div>
             </div>
-            <div className="flex gap-4">
-              <button className="flex-1 bg-[#4A4A4A] text-white py-4 rounded-2xl font-bold text-lg hover:bg-black transition-all shadow-lg active:scale-95">
-                Buy Now
-              </button>
-              
-              <button 
-                onClick={handleAddToCart}
-                disabled={isAdding}
-                className={`bg-[#78a19b]/20 p-4 rounded-2xl text-2xl text-[#78a19b] hover:bg-[#78a19b] hover:text-white transition-all shadow-sm active:scale-90 ${isAdding ? 'opacity-50 cursor-not-allowed' : ''}`}
-                title="Add to Cart"
-              >
-                {isAdding ? '⏳' : '🛒'}
-              </button>
+            <div className="flex flex-col sm:flex-row gap-4">
+              <button className="flex-1 bg-[#4A4A4A] text-white py-4 rounded-2xl font-bold text-lg hover:bg-black transition-all">Buy Now</button>
+              <button className="bg-[#78a19b]/20 p-4 rounded-2xl text-[#78a19b] text-center">🛒</button>
             </div>
           </div>
         </div>
 
+        {/* Tabs Section */}
         <div className="w-full">
-          <div className="flex border-b border-gray-100 mb-10">
-            <button onClick={() => setActiveTab('details')} className={`px-10 py-4 font-bold text-lg ${activeTab === 'details' ? 'text-[#363636] border-b-4 border-[#78a19b]' : 'text-gray-300'}`}>Product Details</button>
-            <button onClick={() => setActiveTab('reviews')} className={`px-10 py-4 font-bold text-lg ${activeTab === 'reviews' ? 'text-[#363636] border-b-4 border-[#78a19b]' : 'text-gray-300'}`}>
+          <div className="flex border-b border-gray-100 mb-10 overflow-x-auto no-scrollbar">
+            <button onClick={() => setActiveTab('details')} className={`whitespace-nowrap px-6 md:px-10 py-4 font-bold text-lg transition-all ${activeTab === 'details' ? 'text-[#363636] border-b-4 border-[#78a19b]' : 'text-gray-300'}`}>Product Details</button>
+            <button onClick={() => setActiveTab('reviews')} className={`whitespace-nowrap px-6 md:px-10 py-4 font-bold text-lg transition-all ${activeTab === 'reviews' ? 'text-[#363636] border-b-4 border-[#78a19b]' : 'text-gray-300'}`}>
               Reviews ({product.reviews?.length || 0})
             </button>
           </div>
@@ -246,41 +171,31 @@ const ProductDetails = () => {
           <div className="min-h-[300px]">
             {activeTab === 'details' ? (
               <div className="space-y-10 animate-fadeIn">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-20 gap-y-6 max-w-3xl bg-gray-50/50 p-8 rounded-[30px]">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-10 md:gap-x-20 gap-y-6 max-w-3xl bg-gray-50/50 p-6 md:p-8 rounded-[30px]">
                   <DetailItem label="Category" value={product.category} />
                   <DetailItem label="Brand" value={product.brand} />
                   <DetailItem label="Target Pet" value={product.petType} />
                   <DetailItem label="Stock Status" value="In Stock" color="text-green-500" />
                   <DetailItem label="Weight/Size" value={product.size || 'Standard'} />
                 </div>
-                
-                <div className="max-w-4xl">
-                  <h3 className="text-2xl font-bold text-[#363636] mb-5 flex items-center gap-3">
-                    <span className="w-2 h-8 bg-[#78a19b] rounded-full inline-block"></span>
-                    Description
-                  </h3>
-                  <p className="text-gray-500 leading-relaxed text-lg italic bg-white p-2">
-                    {product.description || "The best choice for your furry friend."}
-                  </p>
-                </div>
               </div>
             ) : (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-12 animate-fadeIn">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 animate-fadeIn">
                 <div className="space-y-6">
                   {product.reviews && product.reviews.length > 0 ? (
                     product.reviews.map((rev, i) => {
                       const displayName = getReviewerName(rev);
                       return (
                         <div key={i} className="flex gap-4 p-5 bg-white border border-gray-100 rounded-[25px] shadow-sm">
-                          <div className="w-14 h-14 bg-gray-100 rounded-full shrink-0 overflow-hidden">
-                            <img src={`https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=78a19b&color=fff`} alt="user" />
+                          <div className="w-12 h-12 md:w-14 md:h-14 bg-gray-100 rounded-full shrink-0 overflow-hidden">
+                            <img src={`https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=78a19b&color=fff`} alt="user" className="w-full h-full object-cover" />
                           </div>
-                          <div>
-                            <div className="flex items-center gap-2 mb-1">
-                              <h4 className="font-bold text-[#363636]">{displayName}</h4>
-                              <span className="text-[#FFB800] text-xs">★ ( {rev.rating || 0} )</span>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex flex-wrap items-center gap-2 mb-1">
+                              <h4 className="font-bold text-[#363636] truncate">{displayName}</h4>
+                              <span className="text-[#FFB800] text-xs font-bold">★ ( {rev.rating || 0} )</span>
                             </div>
-                            <p className="text-gray-500 text-sm leading-relaxed">{rev.comment}</p>
+                            <p className="text-gray-500 text-sm leading-relaxed break-words">{rev.comment}</p>
                           </div>
                         </div>
                       );
@@ -297,7 +212,7 @@ const ProductDetails = () => {
                       <label className="text-xs font-bold text-gray-400 uppercase mb-2 block">Rating</label>
                       <div className="flex gap-1 text-[#FFB800] text-2xl">
                         {[1, 2, 3, 4, 5].map(star => (
-                          <span key={star} className="cursor-pointer" onClick={() => setNewReview({...newReview, rating: star})}>
+                          <span key={star} className="cursor-pointer hover:scale-110 transition-transform" onClick={() => setNewReview({...newReview, rating: star})}>
                             {star <= newReview.rating ? '★' : '☆'}
                           </span>
                         ))}
