@@ -20,7 +20,13 @@ const ProductDetails = () => {
   const [quantity, setQuantity] = useState(1);
   const [isFavorite, setIsFavorite] = useState(false);
 
-  const [newReview, setNewReview] = useState({ rating: 5, comment: '', name: '', email: '' });
+  // التعديل هنا: المسميات تطابق الـ Request في الـ Spring Boot
+  const [newReview, setNewReview] = useState({ 
+    rating: 5, 
+    comment: '', 
+    userName: '', 
+    userEmail: '' 
+  });
   const [submitting, setSubmitting] = useState(false);
 
   const calculateAverageRating = (reviews) => {
@@ -44,23 +50,21 @@ const ProductDetails = () => {
     }
   };
 
-  // --- دالة لإيجاد الاسم أياً كان مسماه في الـ API ---
   const getReviewerName = (rev) => {
-    // بيدور بالترتيب ده: userName ثم name ثم user ثم Anonymous كحل أخير
-    return rev.userName || rev.name || rev.user || "Anonymous";
+    // الترتيب الصحيح لاستلام الاسم من الباك إند
+    return rev.userName || rev.name || "Anonymous";
   };
 
   const handleSubmitReview = async (e) => {
     e.preventDefault();
     setSubmitting(true);
     try {
+      // إرسال الـ newReview (الذي يحتوي الآن على userName و userEmail)
       const response = await marketService.addProductReview(id, newReview);
       
       if (response.status === 200 || response.status === 201) {
-        // تحديث المنتج بالريفيو الجديد فوراً
         const addedReview = { 
-          userName: newReview.name, // بنخزنه بكل المسميات الممكنة احتياطاً
-          name: newReview.name,
+          userName: newReview.userName, 
           comment: newReview.comment, 
           rating: newReview.rating 
         };
@@ -70,12 +74,13 @@ const ProductDetails = () => {
           reviews: [...(prev.reviews || []), addedReview]
         }));
         
-        setNewReview({ rating: 5, comment: '', name: '', email: '' });
+        // إعادة تهيئة الفورم بالمسميات الجديدة
+        setNewReview({ rating: 5, comment: '', userName: '', userEmail: '' });
         alert("Thank you! Your review has been added. ⭐");
       }
     } catch (error) {
       console.error("Error adding review:", error);
-      alert("Something went wrong.");
+      alert("Something went wrong. Please check your connection.");
     } finally {
       setSubmitting(false);
     }
@@ -122,11 +127,9 @@ const ProductDetails = () => {
         <div className="flex flex-col md:flex-row gap-10 md:gap-16 mb-16">
           <div className="flex gap-4">
             <div className="flex flex-col gap-3">
-              {[1, 2].map((i) => (
-                <div key={i} className={`w-16 h-16 md:w-20 md:h-20 border-2 ${i === 1 ? 'border-[#78a19b]' : 'border-gray-100'} rounded-xl overflow-hidden p-1 bg-[#78a19b]/10`}>
-                  <img src={product.imageUrl || 'https://via.placeholder.com/100'} alt="thumb" className="w-full h-full object-contain" />
-                </div>
-              ))}
+              <div className="w-16 h-16 md:w-20 md:h-20 border-2 border-[#78a19b] rounded-xl overflow-hidden p-1 bg-[#78a19b]/10">
+                <img src={product.imageUrl || 'https://via.placeholder.com/100'} alt="thumb" className="w-full h-full object-contain" />
+              </div>
             </div>
             <div className="w-full md:w-[450px] h-[300px] md:h-[400px] bg-[#78a19b]/40 rounded-[30px] flex items-center justify-center p-8 relative shadow-inner">
               <button onClick={handleToggleFavorite} className={`absolute top-6 right-6 text-3xl ${isFavorite ? 'text-red-500' : 'text-white'}`}>
@@ -189,7 +192,7 @@ const ProductDetails = () => {
                       return (
                         <div key={i} className="flex gap-4 p-5 bg-white border border-gray-100 rounded-[25px] shadow-sm">
                           <div className="w-14 h-14 bg-gray-100 rounded-full shrink-0 overflow-hidden">
-                            <img src={`https://ui-avatars.com/api/?name=${displayName}&background=78a19b&color=fff`} alt="user" />
+                            <img src={`https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=78a19b&color=fff`} alt="user" />
                           </div>
                           <div>
                             <div className="flex items-center gap-2 mb-1">
@@ -202,14 +205,13 @@ const ProductDetails = () => {
                       );
                     })
                   ) : (
-                    <p className="text-gray-400 italic">No reviews yet.</p>
+                    <p className="text-gray-400 italic text-center py-10">No reviews yet. Be the first to review!</p>
                   )}
                 </div>
 
                 <div className="bg-white">
                   <h3 className="text-xl font-bold text-[#363636] mb-6">Add Review</h3>
                   <form onSubmit={handleSubmitReview} className="space-y-5">
-                    {/* فورم التقييم */}
                     <div>
                       <label className="text-xs font-bold text-gray-400 uppercase mb-2 block">Rating</label>
                       <div className="flex gap-1 text-[#FFB800] text-2xl">
@@ -221,28 +223,29 @@ const ProductDetails = () => {
                       </div>
                     </div>
                     <input 
-                      type="text" required placeholder="Name"
-                      className="w-full bg-gray-50 rounded-xl p-4 outline-none"
-                      value={newReview.name}
-                      onChange={(e) => setNewReview({...newReview, name: e.target.value})}
+                      type="text" required placeholder="Full Name"
+                      className="w-full bg-gray-50 rounded-xl p-4 outline-none border border-transparent focus:border-[#78a19b] transition-all"
+                      value={newReview.userName}
+                      onChange={(e) => setNewReview({...newReview, userName: e.target.value})}
                     />
                     <input 
-                      type="email" required placeholder="Email"
-                      className="w-full bg-gray-50 rounded-xl p-4 outline-none"
-                      value={newReview.email}
-                      onChange={(e) => setNewReview({...newReview, email: e.target.value})}
+                      type="email" required placeholder="Email Address"
+                      className="w-full bg-gray-50 rounded-xl p-4 outline-none border border-transparent focus:border-[#78a19b] transition-all"
+                      value={newReview.userEmail}
+                      onChange={(e) => setNewReview({...newReview, userEmail: e.target.value})}
                     />
                     <textarea 
-                      required rows="4" placeholder="Review"
-                      className="w-full bg-gray-50 rounded-xl p-4 outline-none resize-none"
+                      required rows="4" placeholder="Share your experience with this product..."
+                      className="w-full bg-gray-50 rounded-xl p-4 outline-none resize-none border border-transparent focus:border-[#78a19b] transition-all"
                       value={newReview.comment}
                       onChange={(e) => setNewReview({...newReview, comment: e.target.value})}
                     ></textarea>
                     <button 
+                      type="submit"
                       disabled={submitting}
-                      className="w-full bg-[#4A4A4A] text-white py-4 rounded-xl font-bold"
+                      className="w-full bg-[#4A4A4A] text-white py-4 rounded-xl font-bold hover:bg-black transition-all active:scale-[0.98] disabled:opacity-50"
                     >
-                      {submitting ? 'Submitting...' : 'Submit'}
+                      {submitting ? 'Submitting...' : 'Post Review'}
                     </button>
                   </form>
                 </div>
