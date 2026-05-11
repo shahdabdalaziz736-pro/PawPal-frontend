@@ -15,7 +15,6 @@ const Market = () => {
     fetchProducts();
   }, [filters]);
 
-  // --- دالة حساب التقييم الحقيقي ---
   const calculateAverageRating = (reviews) => {
     if (!reviews || reviews.length === 0) return "0.0";
     const total = reviews.reduce((acc, rev) => acc + (Number(rev.rating) || 0), 0);
@@ -45,11 +44,12 @@ const Market = () => {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-white">
-      <main className="max-w-[1400px] mx-auto w-full px-6 py-10 flex gap-8">
+    // تم إضافة overflow-x-hidden هنا لمنع السكرول العرضي
+    <div className="flex flex-col min-h-screen bg-white overflow-x-hidden">
+      <main className="max-w-[1400px] mx-auto w-full px-6 py-10 flex flex-col md:flex-row gap-8">
         
         {/* Sidebar Filters */}
-        <aside className="w-1/4 shrink-0 flex flex-col gap-4">
+        <aside className="w-full md:w-1/4 shrink-0 flex flex-col gap-4">
           <FilterSection title="Pet" options={['Dog', 'Cat']} selected={filters.petType} onSelect={(val) => handleFilterChange('petType', val)} />
           <FilterSection title="Category" options={['Food', 'Toy']} selected={filters.category} onSelect={(val) => handleFilterChange('category', val)} />
           <FilterSection title="Type" options={['Dry Food', 'Wet Food']} selected={filters.type} onSelect={(val) => handleFilterChange('type', val)} />
@@ -58,9 +58,9 @@ const Market = () => {
         </aside>
 
         {/* Products Area */}
-        <div className="flex-1">
-          <div className="flex justify-between mb-8 gap-4">
-            <div className="relative flex-1">
+        <div className="flex-1 min-w-0">
+          <div className="flex flex-wrap justify-between mb-8 gap-4">
+            <div className="relative flex-1 min-w-[200px]">
               <input 
                 type="text" 
                 placeholder="Search for products..." 
@@ -82,13 +82,12 @@ const Market = () => {
                <p className="text-gray-400 font-bold text-xl">Loading Products...</p>
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 animate-fadeIn">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 animate-fadeIn">
               {products.map(product => {
-                // استدعاء دالة التقييم هنا لكل منتج
                 const avgRating = calculateAverageRating(product.reviews);
                 
                 return (
-                  <div key={product.id} className="group border border-gray-100 rounded-[25px] p-5 hover:shadow-2xl hover:shadow-[#78a19b]/10 transition-all duration-500 bg-white flex flex-col h-full">
+                  <div key={product.id} className="group border border-gray-100 rounded-[25px] p-5 hover:shadow-2xl hover:shadow-[#78a19b]/10 transition-all duration-500 bg-white flex flex-col h-full overflow-hidden">
                     <div className="bg-[#78a19b]/10 rounded-[20px] h-52 mb-5 overflow-hidden relative flex items-center justify-center p-6 group-hover:bg-[#78a19b]/20 transition-colors">
                       <button className="absolute top-4 right-4 text-gray-300 hover:text-red-500 text-xl transition-colors">♡</button>
                       <img src={product.imageUrl} alt={product.name} className="max-h-full max-w-full object-contain mix-blend-multiply transform group-hover:scale-110 transition-transform duration-500" onError={(e) => { e.target.src = 'https://via.placeholder.com/300?text=No+Image'; }} />
@@ -100,7 +99,6 @@ const Market = () => {
                       <p className="text-[#363636] text-xl font-black">{product.price} EGP</p>
                       <div className="flex items-center gap-1 bg-yellow-50 px-2 py-1 rounded-lg">
                          <span className="text-[#FFB800] text-sm">★</span>
-                         {/* عرض التقييم الحقيقي وعدد المراجعات */}
                          <span className="text-[#FFB800] text-xs font-bold">
                             {avgRating} <span className="text-gray-400 font-normal ml-0.5">({product.reviews?.length || 0})</span>
                          </span>
@@ -130,7 +128,6 @@ const Market = () => {
   );
 };
 
-// ... (FilterSection component remains same as your original code)
 const FilterSection = ({ title, options, selected, onSelect }) => {
   const [isOpen, setIsOpen] = useState(true);
   return (

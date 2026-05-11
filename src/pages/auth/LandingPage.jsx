@@ -6,7 +6,7 @@ import CareFrame from '../../components/sections/CareFrame';
 import HealthFrame from '../../components/sections/HealthFrame';
 import VideoFrame from '../../components/sections/VideoFrame'; 
 import AboutFrame from '../../components/sections/AboutFrame';
-
+import ProductShopFrame from '../../components/sections/ProductShopFrame';
 const LandingPage = () => {
   const { i18n } = useTranslation();
   const isRtl = i18n.language === 'ar';
@@ -34,6 +34,10 @@ const LandingPage = () => {
       {/* سكشن الفيديوهات */}
       <section id="videos-section" className="min-h-screen w-full flex items-center bg-white">
         <VideoFrame />
+      </section>
+
+      <section id="ProductShop-section">
+        <ProductShopFrame />
       </section>
 
       {/* سكشن عنّا (About Us) */}

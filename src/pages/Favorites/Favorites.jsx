@@ -73,8 +73,8 @@ const Favorites = () => {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-white">
-      <main className="max-w-[1400px] mx-auto w-full px-6 py-10 flex-grow">
+    <div className="flex flex-col min-h-screen bg-white overflow-x-hidden">
+      <main className="max-w-[1400px] mx-auto w-full px-6 py-10 flex-grow min-h-[100vh]">
         
         {/* Tabs */}
         <div className="flex justify-center gap-12 mb-12 border-b border-gray-100">
@@ -148,7 +148,7 @@ const FavoriteCard = ({ item, type, onRemove, onNavigate }) => {
         <Heart size={18} fill="currentColor" />
       </button>
 
-      {/* الصورة المعدلة (مربعة بحواف دائرية مثل السيتر كارد) */}
+      {/* الصورة */}
       <div 
         onClick={onNavigate}
         className="cursor-pointer aspect-square rounded-[20px] overflow-hidden mb-4 bg-gray-50"

@@ -64,7 +64,7 @@ export default function PetDetails() {
 
   return (
     <div
-      className={`min-h-screen bg-[#FCFAFA] ${isRtl ? "font-Cairo" : "font-Poppins"}`}
+      className={`min-h-screen bg-[#FCFAFA] overflow-x-hidden ${isRtl ? "font-Cairo" : "font-Poppins"}`}
       dir={isRtl ? "rtl" : "ltr"}
     >
       <main className="max-w-[930px] mx-auto py-12 px-4 md:px-6">

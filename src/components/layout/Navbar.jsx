@@ -17,7 +17,7 @@ const Navbar = () => {
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
-  // مراقبة السكرول
+  // مراقبة السكرول لتغيير شكل الناف بار
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 150); 
@@ -29,12 +29,18 @@ const Navbar = () => {
   const navLinks = ["home", "care", "health", "shop", "videos", "about", "faq", "contact"];
 
   const handleNavClick = (item) => {
+    // 1. التعامل مع Home
     if (item === 'home') {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      if (location.pathname !== '/') navigate('/');
+      if (location.pathname === '/') {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else {
+        navigate('/');
+      }
     } 
-    else if (['care', 'health', 'videos', 'about'].includes(item)) {
-      const sectionId = `${item}-section`;
+    // 2. التعامل مع Shop والسكشنز الداخلية في الـ Landing Page
+    else if (['care', 'health', 'videos', 'about', 'shop'].includes(item)) {
+      // تحديد الـ ID بناءً على السكشن (لو shop هيروح لـ ProductShop-section)
+      const sectionId = item === 'shop' ? 'ProductShop-section' : `${item}-section`;
       
       if (location.pathname === '/') {
         const element = document.getElementById(sectionId);
@@ -44,22 +50,27 @@ const Navbar = () => {
           window.scrollTo({ top: elementPosition - offset, behavior: 'smooth' });
         }
       } else {
+        // لو في صفحة تانية، ارجع للرئيسية وبعدين انزل للسكشن
         navigate('/');
         setTimeout(() => {
           const element = document.getElementById(sectionId);
-          if (element) window.scrollTo({ top: element.offsetTop - 80, behavior: 'smooth' });
-        }, 100);
+          if (element) {
+            const offset = 80;
+            const elementPosition = element.getBoundingClientRect().top + window.pageYOffset;
+            window.scrollTo({ top: elementPosition - offset, behavior: 'smooth' });
+          }
+        }, 150);
       }
-    } else if (item === 'shop') {
-      navigate('/market');
-    } else {
+    } 
+    // 3. باقي الصفحات المستقلة
+    else {
       navigate(`/${item}`);
     }
   };
 
   return (
     <>
-      {/* 1. الناف بار الأساسي */}
+      {/* 1. الناف بار الأساسي (العلوي) */}
       <header className={`w-full pt-4 md:pt-8 px-4 md:px-8 lg:px-12 z-[100] transition-opacity duration-500 ${isScrolled ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}>
         <div className="max-w-[1600px] mx-auto w-full flex flex-col gap-4 xl:flex-row xl:items-center xl:justify-between relative">
           
@@ -74,16 +85,20 @@ const Navbar = () => {
             </div>
           </div>
 
-          {/* Links */}
+          {/* Navigation Links */}
           <nav className="flex items-center justify-center flex-wrap gap-x-4 gap-y-2 md:gap-x-6 xl:gap-x-8 w-full order-3 xl:order-none py-2">
             {navLinks.map((item) => (
-              <button key={item} onClick={() => handleNavClick(item)} className="text-[14px] md:text-[17px] xl:text-[19px] text-[#363636] hover:text-[#78a19b] font-bold transition-all hover:scale-110 px-1 bg-transparent border-none cursor-pointer">
-                {t(`nav.${item}`)}
+              <button 
+                key={item} 
+                onClick={() => handleNavClick(item)} 
+                className="text-[14px] md:text-[17px] xl:text-[19px] text-[#363636] hover:text-[#78a19b] font-bold transition-all hover:scale-110 px-1 bg-transparent border-none cursor-pointer capitalize"
+              >
+                {t(`nav.${item}`, item)}
               </button>
             ))}
           </nav>
 
-          {/* Icons Desktop */}
+          {/* Desktop Action Icons */}
           <div className="hidden xl:flex items-center justify-end gap-5 xl:w-auto shrink-0">
              <ActionIcons favIcon={favIcon} cartIcon={cartIcon} profileIcon={profileIcon} showProfileMenu={showProfileMenu} setShowProfileMenu={setShowProfileMenu} isAuthenticated={isAuthenticated} logout={logout} navigate={navigate} t={t} user={user} />
           </div>
@@ -97,16 +112,15 @@ const Navbar = () => {
             <button 
               key={item} 
               onClick={() => handleNavClick(item)} 
-              className="text-[13px] md:text-[15px] text-[#363636] hover:text-[#78a19b] font-black transition-all hover:scale-110 whitespace-nowrap"
+              className="text-[13px] md:text-[15px] text-[#363636] hover:text-[#78a19b] font-black transition-all hover:scale-110 whitespace-nowrap capitalize"
             >
-              {t(`nav.${item}`)}
+              {t(`nav.${item}`, item)}
             </button>
           ))}
           <div className="w-[1px] h-4 bg-gray-300 mx-2 shadow-sm"></div>
           <div className="flex gap-3">
-             <img src={favIcon} className="w-5 h-5 cursor-pointer" onClick={() => navigate('/favorites')} />
-             {/* تعديل الكارت في الكبسولة يروح لـ check */}
-             <img src={cartIcon} className="w-5 h-5 cursor-pointer" onClick={() => navigate('/check')} />
+             <img src={favIcon} className="w-5 h-5 cursor-pointer hover:scale-110 transition-transform" onClick={() => navigate('/favorites')} alt="fav" />
+             <img src={cartIcon} className="w-5 h-5 cursor-pointer hover:scale-110 transition-transform" onClick={() => navigate('/check')} alt="cart" />
           </div>
         </nav>
       </div>
@@ -121,8 +135,8 @@ const ActionIcons = ({ favIcon, cartIcon, profileIcon, showProfileMenu, setShowP
   return (
     <div className="flex items-center gap-2 md:gap-4">
       <img src={favIcon} alt="Fav" className={`${iconSize} cursor-pointer hover:scale-110 transition-transform`} onClick={() => navigate('/favorites')} />
-      {/* تعديل الكارت في الـ ActionIcons يروح لـ check */}
       <img src={cartIcon} alt="Cart" className={`${iconSize} cursor-pointer hover:scale-110 transition-transform`} onClick={() => navigate('/check')} />
+      
       <div className="relative flex items-center justify-center">
         {isAuthenticated ? (
           <div className={`${iconSize} rounded-full border-2 border-[#78a19b] overflow-hidden cursor-pointer hover:ring-4 ring-[#78a19b]/20 transition-all`} onClick={() => setShowProfileMenu(!showProfileMenu)}>
