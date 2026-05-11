@@ -395,27 +395,3 @@ export const fetchFavoriteProvidersList = async () => {
 
 
 
-
-//shahd checkout
-export const fetchUserCart = async (userId) => {
-    try {
-        const response = await API.get("/api/v1/cart/items", { params: { userId } });
-        return {
-            items: response.data.items || [],
-            subtotal: response.data.totalPrice || 0,
-            deliveryCost: 50.0
-        };
-    } catch (error) {
-        console.error("Error fetching cart:", error);
-        return { items: [], subtotal: 0, deliveryCost: 50.0 };
-    }
-};
-
-export const completeOrder = async (checkoutRequest) => {
-    try {
-        const response = await API.post("/api/v1/orders/checkout", checkoutRequest);
-        return response.data;
-    } catch (error) {
-        throw error.response?.data || "Checkout failed";
-    }
-};

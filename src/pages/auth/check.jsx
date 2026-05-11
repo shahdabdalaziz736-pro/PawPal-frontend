@@ -1,5 +1,7 @@
 import React, { useState, useContext } from 'react';
 import { useTranslation } from 'react-i18next';
+// استيراد السيرفس الجديد
+import { checkoutService } from '../../services/checkoutService';
 // استيراد الفرامز
 import SelectPayment from './checkout/SelectPayment';
 import PaymentInfo from './checkout/PaymentInfo';
@@ -20,7 +22,7 @@ const Check = () => {
         <div className="min-h-screen bg-white font-Urbanist overflow-x-hidden">
             <div className="max-w-[1200px] mx-auto pt-32 pb-20 px-4">
                 
-                {/* --- الـ Stepper (تعديل الـ gap والـ flex-wrap لمنع السكرول) --- */}
+                {/* --- الـ Stepper --- */}
                 <div className="flex justify-center items-center mb-16 gap-2 md:gap-10 flex-nowrap">
                     {/* الخطوة الأولى */}
                     <div className="flex items-center gap-2 md:gap-3 shrink-0">

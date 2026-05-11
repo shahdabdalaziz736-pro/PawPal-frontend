@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Trash2, Plus, Minus, Loader2, ShoppingBag } from 'lucide-react';
 import { marketService } from '../../../services/marketService'; 
+import { checkoutService } from '../../../services/checkoutService'; // إضافة السيرفس الجديد
 import OrderSummary from '../../../components/checkout/OrderSummary';
 
 const SelectPayment = ({ onNext, userId }) => {
@@ -13,7 +14,6 @@ const SelectPayment = ({ onNext, userId }) => {
         if (userId) {
             fetchCart();
         } else {
-            // لو الـ userId مش موجود لسه، بنوقف اللودنج عشان الشاشة ما تعلقش
             setLoading(false);
         }
     }, [userId]);
@@ -21,9 +21,9 @@ const SelectPayment = ({ onNext, userId }) => {
     const fetchCart = async () => {
         try {
             setLoading(true);
-            const response = await marketService.getCart(userId);
+            // التعديل هنا لاستخدام checkoutService
+            const response = await checkoutService.getCart(userId);
             
-            // التعامل مع شكل الداتا (Array أو Object جواه items)
             const items = response.data?.items || (Array.isArray(response.data) ? response.data : []);
             setCartItems(items);
             
@@ -36,7 +36,6 @@ const SelectPayment = ({ onNext, userId }) => {
             setSubtotal(total);
         } catch (error) {
             console.error("Error fetching cart:", error);
-            // في حالة الخطأ بنصفر السلة عشان الـ UI يظهر "Empty Cart"
             setCartItems([]);
             setSubtotal(0);
         } finally {
@@ -48,8 +47,9 @@ const SelectPayment = ({ onNext, userId }) => {
     const handleUpdateQuantity = async (productId, newQuantity) => {
         if (newQuantity < 1) return;
         try {
-            await marketService.updateCartQuantity(userId, productId, newQuantity);
-            await fetchCart(); // تحديث السلة بعد التعديل
+            // التعديل هنا لاستخدام checkoutService
+            await checkoutService.updateCartQuantity(userId, productId, newQuantity);
+            await fetchCart(); 
         } catch (error) {
             console.error("Failed to update quantity:", error);
         }
@@ -58,14 +58,14 @@ const SelectPayment = ({ onNext, userId }) => {
     // 3. حذف منتج من السلة
     const handleDeleteItem = async (productId) => {
         try {
-            await marketService.deleteFromCart(userId, productId);
-            await fetchCart(); // تحديث السلة بعد الحذف
+            // التعديل هنا لاستخدام checkoutService
+            await checkoutService.deleteFromCart(userId, productId);
+            await fetchCart(); 
         } catch (error) {
             console.error("Failed to delete item:", error);
         }
     };
 
-    // شاشة التحميل (Spinner)
     if (loading) {
         return (
             <div className="flex flex-col justify-center items-center h-80 gap-4">

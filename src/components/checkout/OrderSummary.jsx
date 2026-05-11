@@ -1,4 +1,5 @@
 import React from 'react';
+import { checkoutService } from '../../services/checkoutService'; // إضافة السيرفس الجديد
 
 const OrderSummary = ({ subtotal, deliveryCost = 50, itemsCount, onContinue, buttonText = "Continue" }) => {
     // الحسابات بتيجي من الباك ونعرضها هنا

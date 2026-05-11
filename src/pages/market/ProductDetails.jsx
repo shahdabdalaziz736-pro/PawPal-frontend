@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useContext } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { marketService } from '../../services/marketService';
+import { checkoutService } from '../../services/checkoutService'; // إضافة ملف السيرفس الجديد
 import { AuthContext } from '../../context/AuthContext'; 
 import Footer from '../../components/layout/Footer';
 
@@ -41,8 +42,11 @@ const ProductDetails = () => {
     return (total / reviews.length).toFixed(1);
   };
 
+  // --- التعديل هنا لاستخدام checkoutService ---
   const handleAddToCart = async () => {
     if (isInitialLoad) return;
+    
+    // التحقق من التوكن
     const token = localStorage.getItem("token") || localStorage.getItem("accessToken");
     
     if (!currentUserId && !token) {
@@ -61,11 +65,12 @@ const ProductDetails = () => {
         return;
       }
 
-      await marketService.addToCart(finalUserId, product.id, quantity);
+      // استخدام السيرفس الجديد المنظم
+      await checkoutService.addToCart(finalUserId, product.id, quantity);
       alert(`🎉 Added ${quantity} of ${product.name} to your cart!`);
     } catch (error) {
       console.error("Cart Error:", error);
-      const errorMsg = error.response?.data?.message || "Failed to add to cart. Please try again!";
+      const errorMsg = error.message || "Failed to add to cart. Please try again!";
       alert(errorMsg);
     } finally {
       setIsAdding(false);
