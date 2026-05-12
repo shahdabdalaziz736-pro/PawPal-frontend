@@ -23,29 +23,27 @@ const ProductDetails = () => {
 
   // ========Jana=======
   const { user } = useContext(AuthContext);
-const currentUserEmail = user?.email; // ده اللي شفناه في الـ console وشغال
+  const currentUserEmail = user?.email; // ده اللي شفناه في الـ console وشغال
 
-const handleAddToCart = async () => {
+  const handleAddToCart = async () => {
+    // currentUserEmail هو الإيميل الخاص بالمستخدم المسجل حالياً
     if (!currentUserEmail) {
       alert("Please login first!");
       return;
     }
-    
+
     try {
-      // 1. تحضير الـ Request Body زي ما الباك مستنيه
       const requestData = {
-        email: currentUserEmail,
+        email: currentUserEmail, // نرسل الإيميل هنا
         productId: product.id,
-        quantity: quantity // بنستخدم الـ state اللي موجودة فعلاً في الكود عندك
+        quantity: parseInt(quantity),
       };
 
-      // 2. إرسال الطلب (تأكدي أن marketService.addToCart بتنادي على الـ URL الصح)
-      // ملاحظة: لو كنتِ عاملة addToCart جوه الـ service، لازم تعدليها تستقبل requestData
-      await marketService.addToCart(requestData); 
-      
+      // إرسال البيانات للـ API
+      await marketService.addToCart(requestData);
       alert("Added to cart successfully! 🐾");
     } catch (error) {
-      console.error("Error adding to cart:", error);
+      console.error("Error details:", error.response?.data);
       alert(error.response?.data || "Error adding to cart");
     }
   };

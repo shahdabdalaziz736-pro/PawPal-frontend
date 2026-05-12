@@ -2,6 +2,10 @@ import API from "./api";
 import axios from "axios"; // السطر ده كان ناقص
 
 export const marketService = {
+  // getProducts: (params) => API.get("/api/products", { params }),
+  // getProductById: (id) => API.get(`/api/products/${id}`),
+
+  //Jana
   getProducts: (params) => API.get("/api/products", { params }),
   getProductById: (id) => API.get(`/api/products/${id}`),
 
@@ -16,9 +20,17 @@ export const marketService = {
   addProductReview: (productId, reviewData) =>
     API.post(`/api/products/${productId}/review`, reviewData),
 
+  //==========Jana=============
   // جوه marketService.js
   // داخل marketService.js
-  addToCart: (data) => {
-    return axios.post("http://localhost:8092/api/v1/cart/add", data);
+  // توحيد عملية الإضافة للسلة لتستخدم الإيميل دائماً
+  addToCart: async (cartData) => {
+    // cartData must contain: { email, productId, quantity }
+    return await API.post("/api/v1/cart/add", cartData);
+  },
+
+  // داخل marketService.js
+  getCart: (userId) => {
+    return axios.get(`http://localhost:8092/api/v1/cart/${userId}`);
   },
 };

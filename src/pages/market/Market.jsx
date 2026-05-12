@@ -30,32 +30,30 @@ const Market = () => {
     fetchProducts();
   }, [filters]);
 
-  const handleAddToCart = async (product) => {
-    if (!currentUserEmail) {
-      alert("يرجى تسجيل الدخول أولاً");
-      return;
-    }
+  // داخل Market.jsx
+const handleAddToCart = async (product) => {
+  if (!currentUserEmail) {
+    alert("يرجى تسجيل الدخول أولاً");
+    return;
+  }
 
-    try {
-      const requestData = {
-        email: currentUserEmail,
-        productId: product.id,
-        quantity: 1,
-      };
+  try {
+    const requestData = {
+      email: currentUserEmail,
+      productId: product.id,
+      quantity: 1,
+    };
 
-      const response = await axios.post(
-        "http://localhost:8092/api/v1/cart/add",
-        requestData,
-      );
-
-      if (response.status === 200) {
-        alert("تمت الإضافة للسلة بنجاح! 🐾");
-      }
-    } catch (error) {
-      console.error("Error:", error);
-      alert(error.response?.data || "حدث خطأ أثناء الإضافة");
-    }
-  };
+    // التعديل: استخدام السيرفس الموحد
+    await marketService.addToCart(requestData);
+    alert("تمت الإضافة للسلة بنجاح! 🐾");
+  } catch (error) {
+    console.error("Error:", error);
+    // تصحيح: استخراج رسالة الخطأ النصية بدلاً من عرض الكائن
+    const errorMsg = error.response?.data?.message || error.response?.data || "حدث خطأ أثناء الإضافة";
+    alert(typeof errorMsg === 'object' ? "فشلت الإضافة، تحقق من اتصالك" : errorMsg);
+  }
+};
 
   const calculateAverageRating = (reviews) => {
     if (!reviews || reviews.length === 0) return "0.0";
