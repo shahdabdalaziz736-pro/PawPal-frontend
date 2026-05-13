@@ -238,6 +238,7 @@
 
 // =====Jana==========
 
+
 import React, { useState, useEffect } from "react";
 import { Trash2, Plus, Minus, Loader2, ShoppingBag } from "lucide-react";
 import { checkoutService } from "../../../services/checkoutService";
@@ -259,16 +260,22 @@ const SelectPayment = ({ onNext, userEmail }) => {
   const fetchCart = async () => {
     try {
       setLoading(true);
-      // النتيجة هنا هي الكائن الذي يحتوي على { items, subtotal, deliveryCost }
       const result = await checkoutService.getCart(userEmail);
-
-      console.log("Result from Service:", result); // للـ Debugging
-
-      // نأخذ المصفوفة مباشرة من result.items التي جهزناها في السيرفس
+      
       const items = result.items || [];
+      
+      // حسبة يدوية لضمان تحديث السعر الفرعي فوراً في الفرونت إند
+      const calculatedSubtotal = items.reduce((acc, item) => {
+        const price = item.product?.price || 0;
+        const quantity = item.quantity || 0;
+        return acc + (price * quantity);
+      }, 0);
 
       setCartItems(items);
-      setSubtotal(result.subtotal || 0);
+      
+      // نستخدم السعر القادم من الباك إند، وإذا كان 0 نستخدم الحسبة اليدوية
+      setSubtotal(result.subtotal > 0 ? result.subtotal : calculatedSubtotal);
+
     } catch (error) {
       console.error("Error fetching cart:", error);
       setCartItems([]);
@@ -277,27 +284,21 @@ const SelectPayment = ({ onNext, userEmail }) => {
       setLoading(false);
     }
   };
-  // تفعيل وتحديث دالة تغيير الكمية لتستخدم الإيميل
+
   const handleUpdateQuantity = async (productId, newQuantity) => {
     if (newQuantity < 1) return;
     try {
-      // نستخدم السيرفس الموحد بالإيميل
-      await checkoutService.updateCartQuantity(
-        userEmail,
-        productId,
-        newQuantity,
-      );
-      await fetchCart(); // إعادة جلب البيانات لتحديث الشاشة
+      await checkoutService.updateCartQuantity(userEmail, productId, newQuantity);
+      await fetchCart(); // تحديث البيانات والحسابات
     } catch (error) {
       console.error("Failed to update quantity:", error);
     }
   };
 
-  // تفعيل وتحديث دالة الحذف لتستخدم الإيميل
   const handleDeleteItem = async (productId) => {
     try {
       await checkoutService.deleteFromCart(userEmail, productId);
-      await fetchCart();
+      await fetchCart(); // تحديث البيانات والحسابات
     } catch (error) {
       console.error("Failed to delete item:", error);
     }
@@ -338,10 +339,7 @@ const SelectPayment = ({ onNext, userEmail }) => {
                   <td className="px-4 py-4 flex items-center gap-4">
                     <div className="w-16 h-16 bg-gray-50 rounded-xl overflow-hidden border border-gray-100 flex-shrink-0 p-1">
                       <img
-                        src={
-                          item.product?.imagePath ||
-                          "https://via.placeholder.com/150"
-                        }
+                        src={item.product?.imagePath || "https://picsum.photos/200"}
                         className="w-full h-full object-contain"
                         alt={item.product?.name}
                       />
@@ -356,44 +354,32 @@ const SelectPayment = ({ onNext, userEmail }) => {
                     </div>
                   </td>
                   <td className="px-4 py-4 text-center font-bold text-[#363636] text-sm">
-                    {item.product?.price?.toLocaleString()}{" "}
-                    <span className="text-[10px]">EGP</span>
+                    {item.product?.price?.toLocaleString()} <span className="text-[10px]">EGP</span>
                   </td>
                   <td className="px-4 py-4">
                     <div className="flex items-center justify-center gap-3 bg-gray-50 w-fit mx-auto px-2 py-1 rounded-lg border border-gray-100">
                       <button
-                        onClick={() =>
-                          handleUpdateQuantity(
-                            item.product.id,
-                            item.quantity - 1,
-                          )
-                        }
-                        className="text-gray-400 hover:text-red-400"
+                        onClick={() => handleUpdateQuantity(item.product.id, item.quantity - 1)}
+                        className="text-gray-400 hover:text-red-400 transition-colors"
                       >
                         <Minus size={12} />
                       </button>
                       <span className="font-bold text-xs">{item.quantity}</span>
                       <button
-                        onClick={() =>
-                          handleUpdateQuantity(
-                            item.product.id,
-                            item.quantity + 1,
-                          )
-                        }
-                        className="text-gray-400 hover:text-[#78a19b]"
+                        onClick={() => handleUpdateQuantity(item.product.id, item.quantity + 1)}
+                        className="text-gray-400 hover:text-[#78a19b] transition-colors"
                       >
                         <Plus size={12} />
                       </button>
                     </div>
                   </td>
                   <td className="px-4 py-4 text-center font-black text-[#78a19b] text-sm">
-                    {(item.product?.price * item.quantity).toLocaleString()}{" "}
-                    <span className="text-[10px]">EGP</span>
+                    {(item.product?.price * item.quantity).toLocaleString()} <span className="text-[10px]">EGP</span>
                   </td>
                   <td className="px-4 py-4 text-right">
                     <button
                       onClick={() => handleDeleteItem(item.product.id)}
-                      className="p-2 text-gray-300 hover:text-red-500"
+                      className="p-2 text-gray-300 hover:text-red-500 transition-colors"
                     >
                       <Trash2 size={16} />
                     </button>
@@ -405,9 +391,7 @@ const SelectPayment = ({ onNext, userEmail }) => {
                 <td colSpan="5" className="py-20 text-center">
                   <div className="flex flex-col items-center gap-4 opacity-20">
                     <ShoppingBag size={48} />
-                    <p className="font-bold uppercase tracking-widest text-xs">
-                      Your cart is empty
-                    </p>
+                    <p className="font-bold uppercase tracking-widest text-xs">Your cart is empty</p>
                   </div>
                 </td>
               </tr>
@@ -416,8 +400,8 @@ const SelectPayment = ({ onNext, userEmail }) => {
         </table>
       </div>
 
-      {/* ملخص الطلب */}
-      <div className="w-full sticky top-10">
+      {/* ملخص الطلب الجانبي */}
+      <div className="w-full lg:sticky lg:top-32">
         <OrderSummary
           itemsCount={cartItems.reduce((acc, item) => acc + item.quantity, 0)}
           subtotal={subtotal}

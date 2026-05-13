@@ -1,88 +1,141 @@
-import React, { useState, useContext } from 'react';
-import { useTranslation } from 'react-i18next';
-// استيراد السيرفس الجديد
-import { checkoutService } from '../../services/checkoutService';
-// استيراد الفرامز
-import SelectPayment from './checkout/SelectPayment';
-import PaymentInfo from './checkout/PaymentInfo';
-import Complete from './checkout/Complete';
+import React, { useState, useContext, useEffect, useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Footer from '../../components/layout/Footer';
 import { AuthContext } from '../../context/AuthContext';
+import checkoutService from '../../services/checkoutService';
 
-const Check = () => {
-    const { t } = useTranslation();
-    const { user, userId } = useContext(AuthContext); // جلب الـ user والـ userId الجديد
-    const [currentStep, setCurrentStep] = useState(1);
+import SelectPayment from './checkout/SelectPayment'; 
+import PaymentInfo from './checkout/PaymentInfo'; 
+import PaymentInfotwo from './checkout/PaymentInfotwo'; 
+import Complete from './checkout/Complete'; 
 
-    const nextStep = () => setCurrentStep((prev) => prev + 1);
-    const prevStep = () => setCurrentStep((prev) => prev - 1);
+// --- Stepper Component (3 Steps with Matching Text Color) ---
+const CheckoutStepper = ({ currentStep }) => {
+    const steps = [
+        { id: 1, name: 'Select Payment', internalSteps: [1] },
+        { id: 2, name: 'Payment Information', internalSteps: [2, 3] },
+        { id: 3, name: 'Complete', internalSteps: [4] }
+    ];
 
     return (
-        // إضافة overflow-x-hidden هنا تمنع أي سكرول بالعرض نهائياً
+        <div className="flex items-center justify-center gap-6 md:gap-12 mb-16 font-Urbanist">
+            {steps.map((step, index) => {
+                // تحديد إذا كانت الخطوة نشطة أو اكتملت
+                const isActiveOrCompleted = step.internalSteps.includes(currentStep) || 
+                                            step.internalSteps.every(s => currentStep > s);
+
+                return (
+                    <div key={index} className="flex items-center gap-3">
+                        {/* الدائرة */}
+                        <div className={`w-9 h-9 rounded-full flex items-center justify-center text-sm font-medium transition-all duration-300
+                            ${isActiveOrCompleted
+                                ? 'bg-[#B2A4D4] text-white shadow-md' 
+                                : 'bg-[#F0F0F0] text-[#B0B0B0]' 
+                            }`}
+                        >
+                            {step.id}
+                        </div>
+                        
+                        {/* النص: يتغير لونه ليطابق الدائرة عند النشاط */}
+                        <span className={`text-[15px] font-bold hidden sm:inline transition-colors duration-300
+                            ${isActiveOrCompleted ? 'text-[#B2A4D4]' : 'text-[#B0B0B0]'}`}>
+                            {step.name}
+                        </span>
+                    </div>
+                );
+            })}
+        </div>
+    );
+};
+
+const Check = () => {
+    const { user } = useContext(AuthContext); 
+    const navigate = useNavigate();
+    const [currentStep, setCurrentStep] = useState(1); 
+    const [cartItems, setCartItems] = useState([]);
+    const [subtotal, setSubtotal] = useState(0);
+    const [loading, setLoading] = useState(true);
+    const [formData, setFormData] = useState({});
+
+    const fetchCartData = useCallback(async () => {
+        if (!user?.email) {
+            setLoading(false);
+            return;
+        }
+        try {
+            setLoading(true);
+            const data = await checkoutService.getCart(user.email);
+            setCartItems(data.items || []);
+            setSubtotal(data.subtotal || 0);
+        } catch (error) {
+            console.error("Error fetching cart data:", error);
+        } finally {
+            setLoading(false);
+        }
+    }, [user?.email]);
+
+    useEffect(() => {
+        fetchCartData();
+    }, [fetchCartData]);
+
+    const handleNextStep = (stepData) => {
+        if (stepData) {
+            setFormData(prev => ({ ...prev, ...stepData }));
+        }
+        setCurrentStep(prev => prev + 1);
+    };
+
+    if (loading) {
+        return (
+            <div className="min-h-screen flex items-center justify-center font-Urbanist">
+                <div className="text-[#78a19b] font-bold animate-pulse text-xl">Loading PawPal Cart...</div>
+            </div>
+        );
+    }
+
+    return (
         <div className="min-h-screen bg-white font-Urbanist overflow-x-hidden">
             <div className="max-w-[1200px] mx-auto pt-32 pb-20 px-4">
                 
-                {/* --- الـ Stepper --- */}
-                <div className="flex justify-center items-center mb-16 gap-2 md:gap-10 flex-nowrap">
-                    {/* الخطوة الأولى */}
-                    <div className="flex items-center gap-2 md:gap-3 shrink-0">
-                        <span className={`w-7 h-7 md:w-8 md:h-8 rounded-full flex items-center justify-center text-xs md:text-sm font-bold transition-all duration-300 ${currentStep >= 1 ? 'bg-[#A391C4] text-white' : 'bg-gray-200 text-gray-500'}`}>
-                            1
-                        </span>
-                        <span className={`text-[12px] md:text-base font-medium whitespace-nowrap ${currentStep >= 1 ? 'text-[#363636]' : 'text-gray-400'}`}>
-                            {t('check.select_payment', 'Select Payment')}
-                        </span>
-                    </div>
+                <CheckoutStepper currentStep={currentStep} />
 
-                    <div className={`h-[1px] w-4 md:w-16 shrink-0 transition-colors duration-300 ${currentStep > 1 ? 'bg-[#A391C4]' : 'bg-gray-200'}`}></div>
-
-                    {/* الخطوة الثانية */}
-                    <div className="flex items-center gap-2 md:gap-3 shrink-0">
-                        <span className={`w-7 h-7 md:w-8 md:h-8 rounded-full flex items-center justify-center text-xs md:text-sm font-bold transition-all duration-300 ${currentStep >= 2 ? 'bg-[#A391C4] text-white' : 'bg-gray-200 text-gray-500'}`}>
-                            2
-                        </span>
-                        <span className={`text-[12px] md:text-base font-medium whitespace-nowrap ${currentStep >= 2 ? 'text-[#363636]' : 'text-gray-400'}`}>
-                            {t('check.payment_info', 'Payment Information')}
-                        </span>
-                    </div>
-
-                    <div className={`h-[1px] w-4 md:w-16 shrink-0 transition-colors duration-300 ${currentStep > 2 ? 'bg-[#A391C4]' : 'bg-gray-200'}`}></div>
-
-                    {/* الخطوة الثالثة */}
-                    <div className="flex items-center gap-2 md:gap-3 shrink-0">
-                        <span className={`w-7 h-7 md:w-8 md:h-8 rounded-full flex items-center justify-center text-xs md:text-sm font-bold transition-all duration-300 ${currentStep === 3 ? 'bg-[#A391C4] text-white' : 'bg-gray-200 text-gray-500'}`}>
-                            3
-                        </span>
-                        <span className={`text-[12px] md:text-base font-medium whitespace-nowrap ${currentStep === 3 ? 'text-[#363636]' : 'text-gray-400'}`}>
-                            {t('check.complete', 'Complete')}
-                        </span>
-                    </div>
-                </div>
-
-                {/* --- محتوى الفرامز --- */}
-                <div className="transition-all duration-500 ease-in-out w-full">
+                <div className="transition-all duration-500 w-full">
                     {currentStep === 1 && (
                         <SelectPayment 
-                            onNext={nextStep} 
-                            userId={userId || user?.id} 
+                            onNext={() => setCurrentStep(2)} 
+                            userEmail={user?.email} 
+                            cartItems={cartItems}
+                            subtotal={subtotal}
                         />
                     )}
 
                     {currentStep === 2 && (
                         <PaymentInfo 
-                            onNext={nextStep} 
-                            onBack={prevStep} 
-                            userId={userId || user?.id}
+                            onNext={handleNextStep} 
+                            onBack={() => setCurrentStep(1)} 
+                            cartItems={cartItems} 
+                            subtotal={subtotal} 
                         />
                     )}
 
                     {currentStep === 3 && (
-                        <Complete />
+                        <PaymentInfotwo 
+                            onNext={() => handleNextStep()} 
+                            onBack={() => setCurrentStep(2)} 
+                            cartItems={cartItems} 
+                            subtotal={subtotal} 
+                            formData={formData} 
+                        />
+                    )}
+
+                    {currentStep === 4 && (
+                        <Complete 
+                            formData={formData} 
+                            cartItems={cartItems} 
+                        />
                     )}
                 </div>
-
             </div>
-            
             <Footer />
         </div>
     );
