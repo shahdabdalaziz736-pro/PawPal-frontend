@@ -7,6 +7,9 @@ import HealthFrame from '../../components/sections/HealthFrame';
 import VideoFrame from '../../components/sections/VideoFrame'; 
 import AboutFrame from '../../components/sections/AboutFrame';
 import ProductShopFrame from '../../components/sections/ProductShopFrame';
+import ContactFrame from '../../components/sections/ContactFrame';
+import FaqFrame from '../../components/sections/FaqFrame';
+import Footer from '../../components/layout/Footer';
 const LandingPage = () => {
   const { i18n } = useTranslation();
   const isRtl = i18n.language === 'ar';
@@ -39,11 +42,19 @@ const LandingPage = () => {
       <section id="ProductShop-section">
         <ProductShopFrame />
       </section>
+  
 
       {/* سكشن عنّا (About Us) */}
       <section id="about-section">
         <AboutFrame />
       </section>
+<section id="faq">
+   <FaqFrame />
+</section>
+        <section id="contact" >
+          <ContactFrame />
+        </section>
+<Footer/>
       
     </div>
   );

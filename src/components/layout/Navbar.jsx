@@ -17,7 +17,6 @@ const Navbar = () => {
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
 
-  // مراقبة السكرول لتغيير شكل الناف بار
   useEffect(() => {
     const handleScroll = () => {
       setIsScrolled(window.scrollY > 150); 
@@ -28,6 +27,16 @@ const Navbar = () => {
 
   const navLinks = ["home", "care", "health", "shop", "videos", "about", "faq", "contact"];
 
+  // دالة موحدة للسكورول لتقليل تكرار الكود
+  const scrollToSection = (sectionId) => {
+    const element = document.getElementById(sectionId);
+    if (element) {
+      const offset = 80; 
+      const elementPosition = element.getBoundingClientRect().top + window.pageYOffset;
+      window.scrollTo({ top: elementPosition - offset, behavior: 'smooth' });
+    }
+  };
+
   const handleNavClick = (item) => {
     // 1. التعامل مع Home
     if (item === 'home') {
@@ -37,32 +46,26 @@ const Navbar = () => {
         navigate('/');
       }
     } 
-    // 2. التعامل مع Shop والسكشنز الداخلية في الـ Landing Page
-    else if (['care', 'health', 'videos', 'about', 'shop'].includes(item)) {
-      // تحديد الـ ID بناءً على السكشن (لو shop هيروح لـ ProductShop-section)
-      const sectionId = item === 'shop' ? 'ProductShop-section' : `${item}-section`;
+    // 2. التعامل مع السكشنز الداخلية (بما فيها FAQ و Contact)
+    else if (['care', 'health', 'videos', 'about', 'shop', 'faq', 'contact'].includes(item)) {
+      let sectionId = `${item}-section`; // الوضع الافتراضي للسكشنز القديمة
+      
+      // تخصيص الـ IDs بناءً على ما أضفتيه في الـ Landing Page
+      if (item === 'shop') sectionId = 'ProductShop-section';
+      if (item === 'faq') sectionId = 'faq';
+      if (item === 'contact') sectionId = 'contact';
       
       if (location.pathname === '/') {
-        const element = document.getElementById(sectionId);
-        if (element) {
-          const offset = 80; 
-          const elementPosition = element.getBoundingClientRect().top + window.pageYOffset;
-          window.scrollTo({ top: elementPosition - offset, behavior: 'smooth' });
-        }
+        scrollToSection(sectionId);
       } else {
         // لو في صفحة تانية، ارجع للرئيسية وبعدين انزل للسكشن
         navigate('/');
         setTimeout(() => {
-          const element = document.getElementById(sectionId);
-          if (element) {
-            const offset = 80;
-            const elementPosition = element.getBoundingClientRect().top + window.pageYOffset;
-            window.scrollTo({ top: elementPosition - offset, behavior: 'smooth' });
-          }
+          scrollToSection(sectionId);
         }, 150);
       }
     } 
-    // 3. باقي الصفحات المستقلة
+    // 3. أي صفحات مستقلة أخرى
     else {
       navigate(`/${item}`);
     }

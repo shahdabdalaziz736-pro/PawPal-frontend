@@ -1,11 +1,15 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useContext } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { marketService } from '../../services/marketService';
 import logo from '../../assets/images/logo.svg';
 import { ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
+import { AuthContext } from "../../context/AuthContext";
 
 const ProductShopFrame = () => {
   const navigate = useNavigate();
+  const { user } = useContext(AuthContext);
+  const currentUserEmail = user?.email;
+
   const [products, setProducts] = useState({ food: [], toys: [] });
   const [loading, setLoading] = useState(true);
   
@@ -55,42 +59,78 @@ const ProductShopFrame = () => {
     }
   }, []);
 
+  // إضافة لوجيك الـ Add to Cart الموحد داخل المكون الرئيسي
+  const handleAddToCart = async (product) => {
+    if (!currentUserEmail) {
+      alert("يرجى تسجيل الدخول أولاً");
+      return;
+    }
+
+    try {
+      const requestData = {
+        email: currentUserEmail,
+        productId: product.id,
+        quantity: 1,
+      };
+
+      await marketService.addToCart(requestData);
+      alert("تمت الإضافة للسلة بنجاح! 🐾");
+    } catch (error) {
+      console.error("Error adding to cart:", error);
+      const errorMsg = error.response?.data?.message || error.response?.data || "حدث خطأ أثناء الإضافة";
+      alert(typeof errorMsg === 'object' ? "فشلت الإضافة، تحقق من اتصالك" : errorMsg);
+    }
+  };
+
   const ProductCard = React.memo(({ item }) => {
     const [imgSrc, setImgSrc] = useState(item.imageUrl || item.image || FALLBACK_IMAGE);
 
-    return (
-      <div className="bg-[#F3F3F3] rounded-[15px] p-2 flex flex-col relative group shadow-sm h-full w-[170px] sm:w-[220px] md:w-[240px] flex-shrink-0 snap-start transition-transform hover:shadow-md">
-        <div 
-          onClick={() => navigate(`/product/${item.id}`)}
-          className="bg-[#8DA9A6] rounded-[12px] h-24 sm:h-28 flex items-center justify-center mb-2 overflow-hidden cursor-pointer p-1"
-        >
-          <img 
-            src={imgSrc} 
-            alt={item.name}
-            onError={() => { if (imgSrc !== FALLBACK_IMAGE) setImgSrc(FALLBACK_IMAGE); }}
-            className="max-h-full max-w-full object-contain transition-transform group-hover:scale-105" 
-          />
-        </div>
+    // حساب متوسط التقييم الفعلي للمنتج لو وجد
+    const reviews = item.reviews || [];
+    const avgRating = reviews.length > 0 
+      ? (reviews.reduce((acc, rev) => acc + (Number(rev.rating) || 0), 0) / reviews.length).toFixed(1)
+      : "5.0";
 
-        <h3 className="font-bold text-[#363636] text-[10px] sm:text-xs uppercase mb-1 truncate px-1">
-          {item.name}
-        </h3>
-        
-        <div className="flex justify-between items-center mb-2 px-1">
-          <span className="text-[#363636] font-bold text-xs">{item.price} EGP</span>
-          <div className="flex items-center gap-1 text-[#363636] text-[10px]">
-            <span className="text-yellow-500">★</span> 5.0
+    return (
+      <div className="bg-[#F3F3F3] rounded-[15px] p-3 flex flex-col relative group shadow-sm h-full w-[170px] sm:w-[220px] md:w-[240px] flex-shrink-0 snap-start transition-transform hover:shadow-md justify-between">
+        <div>
+          {/* حاوية الصورة - قابلة للضغط للتفاصيل */}
+          <div 
+            onClick={() => navigate(`/product/${item.id}`)}
+            className="bg-[#8DA9A6]/20 rounded-[12px] h-24 sm:h-28 flex items-center justify-center mb-2 overflow-hidden cursor-pointer p-2 transition-colors group-hover:bg-[#8DA9A6]/30"
+          >
+            <img 
+              src={imgSrc} 
+              alt={item.name}
+              onError={() => { if (imgSrc !== FALLBACK_IMAGE) setImgSrc(FALLBACK_IMAGE); }}
+              className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105" 
+            />
+          </div>
+
+          {/* اسم المنتج - قابل للضغط للتفاصيل */}
+          <h3 
+            onClick={() => navigate(`/product/${item.id}`)}
+            className="font-bold text-[#363636] text-[11px] sm:text-xs uppercase mb-1 truncate px-1 cursor-pointer hover:text-[#78a19b] transition-colors"
+          >
+            {item.name}
+          </h3>
+          
+          {/* السعر والتقييم */}
+          <div className="flex justify-between items-center mb-2 px-1">
+            <span className="text-[#363636] font-bold text-xs">{item.price} EGP</span>
+            <div className="flex items-center gap-1 text-[#363636] text-[10px] bg-white/60 px-1.5 py-0.5 rounded">
+              <span className="text-yellow-500">★</span> {avgRating}
+            </div>
           </div>
         </div>
 
-        <div className="flex gap-1 mt-auto">
-          <button className="flex-1 bg-[#4A4A4A] text-white py-1.5 rounded-md text-[10px] font-bold hover:bg-black transition-all">
-            Buy Now
-          </button>
-          <button className="bg-[#8DA9A6] p-1.5 rounded-md text-[#363636] hover:bg-[#78a19b] transition-colors">
-            <svg xmlns="http://www.w3.org/2000/svg" className="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 0a2 2 0 110 4 2 2 0 010-4z" />
-            </svg>
+        {/* تعديل أزرار التحكم: حذف الأيقونة وتحويل الزرار لـ Add to Cart بالكامل مع تفعيل اللوجيك */}
+        <div className="flex gap-1 mt-auto pt-1">
+          <button 
+            onClick={() => handleAddToCart(item)}
+            className="flex-1 bg-[#4A4A4A] text-white py-2 rounded-md text-[10px] sm:text-xs font-bold hover:bg-black transition-all active:scale-[0.98]"
+          >
+            Add to Cart
           </button>
         </div>
       </div>
@@ -127,7 +167,6 @@ const ProductShopFrame = () => {
                   <ChevronLeft size={24} />
                 </button>
                 
-                {/* ✅ تم إخفاء السكرول بار تماماً بـ CSS inline لضمان النتيجة */}
                 <div 
                   ref={foodScrollRef} 
                   className="flex gap-4 overflow-x-auto scroll-smooth py-2 snap-x snap-mandatory"
@@ -137,7 +176,7 @@ const ProductShopFrame = () => {
                     WebkitOverflowScrolling: 'touch'
                   }}
                 >
-                   <style>{`div::-webkit-scrollbar { display: none; }`}</style>
+                  <style>{`div::-webkit-scrollbar { display: none; }`}</style>
                   {products.food.map(p => <ProductCard key={p.id} item={p} />)}
                 </div>
 

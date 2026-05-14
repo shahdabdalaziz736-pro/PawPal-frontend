@@ -31,29 +31,29 @@ const Market = () => {
   }, [filters]);
 
   // داخل Market.jsx
-const handleAddToCart = async (product) => {
-  if (!currentUserEmail) {
-    alert("يرجى تسجيل الدخول أولاً");
-    return;
-  }
+  const handleAddToCart = async (product) => {
+    if (!currentUserEmail) {
+      alert("يرجى تسجيل الدخول أولاً");
+      return;
+    }
 
-  try {
-    const requestData = {
-      email: currentUserEmail,
-      productId: product.id,
-      quantity: 1,
-    };
+    try {
+      const requestData = {
+        email: currentUserEmail,
+        productId: product.id,
+        quantity: 1,
+      };
 
-    // التعديل: استخدام السيرفس الموحد
-    await marketService.addToCart(requestData);
-    alert("تمت الإضافة للسلة بنجاح! 🐾");
-  } catch (error) {
-    console.error("Error:", error);
-    // تصحيح: استخراج رسالة الخطأ النصية بدلاً من عرض الكائن
-    const errorMsg = error.response?.data?.message || error.response?.data || "حدث خطأ أثناء الإضافة";
-    alert(typeof errorMsg === 'object' ? "فشلت الإضافة، تحقق من اتصالك" : errorMsg);
-  }
-};
+      // التعديل: استخدام السيرفس الموحد
+      await marketService.addToCart(requestData);
+      alert("تمت الإضافة للسلة بنجاح! 🐾");
+    } catch (error) {
+      console.error("Error:", error);
+      // تصحيح: استخراج رسالة الخطأ النصية بدلاً من عرض الكائن
+      const errorMsg = error.response?.data?.message || error.response?.data || "حدث خطأ أثناء الإضافة";
+      alert(typeof errorMsg === 'object' ? "فشلت الإضافة، تحقق من اتصالك" : errorMsg);
+    }
+  };
 
   const calculateAverageRating = (reviews) => {
     if (!reviews || reviews.length === 0) return "0.0";
@@ -136,54 +136,64 @@ const handleAddToCart = async (product) => {
                 return (
                   <div
                     key={product.id}
-                    className="group border border-gray-100 rounded-[25px] p-5 hover:shadow-2xl hover:shadow-[#78a19b]/10 transition-all duration-500 bg-white flex flex-col h-full overflow-hidden"
+                    className="group border border-gray-100 rounded-[25px] p-5 hover:shadow-2xl hover:shadow-[#78a19b]/10 transition-all duration-500 bg-white flex flex-col h-full overflow-hidden justify-between"
                   >
-                    <div className="bg-[#78a19b]/10 rounded-[20px] h-52 mb-5 overflow-hidden relative flex items-center justify-center p-6 group-hover:bg-[#78a19b]/20 transition-colors">
-                      <button className="absolute top-4 right-4 text-gray-300 hover:text-red-500 text-xl transition-colors">
-                        ♡
-                      </button>
-                      <img
-                        src={product.imageUrl || product.image || FALLBACK_IMG}
-                        alt={product.name}
-                        className="max-h-full max-w-full object-contain mix-blend-multiply transform group-hover:scale-110 transition-transform duration-500"
-                        onError={(e) => {
-                          // ✅ كسر الـ Loop فوراً لو الصورة البديلة فشلت
-                          if (e.target.src !== FALLBACK_IMG) {
-                            e.target.onerror = null; 
-                            e.target.src = FALLBACK_IMG;
-                          }
-                        }}
-                      />
-                    </div>
+                    <div>
+                      {/* حاوية الصورة - عند الضغط عليها تفتح صفحة تفاصيل المنتج */}
+                      <div 
+                        onClick={() => navigate(`/product/${product.id}`)}
+                        className="bg-[#78a19b]/10 rounded-[20px] h-52 mb-5 overflow-hidden relative flex items-center justify-center p-6 group-hover:bg-[#78a19b]/20 transition-colors cursor-pointer"
+                      >
+                        <button 
+                          onClick={(e) => {
+                            e.stopPropagation(); // يمنع فتح صفحة التفاصيل عند الضغط على المفضلة
+                          }}
+                          className="absolute top-4 right-4 text-gray-300 hover:text-red-500 text-xl transition-colors z-10"
+                        >
+                          ♡
+                        </button>
+                        <img
+                          src={product.imageUrl || product.image || FALLBACK_IMG}
+                          alt={product.name}
+                          className="max-h-full max-w-full object-contain mix-blend-multiply transform group-hover:scale-110 transition-transform duration-500"
+                          onError={(e) => {
+                            // ✅ كسر الـ Loop فوراً لو الصورة البديلة فشلت
+                            if (e.target.src !== FALLBACK_IMG) {
+                              e.target.onerror = null; 
+                              e.target.src = FALLBACK_IMG;
+                            }
+                          }}
+                        />
+                      </div>
 
-                    <h3 className="font-bold text-xl mb-2 text-gray-800 truncate">
-                      {product.name}
-                    </h3>
+                      {/* اسم المنتج - عند الضغط عليه يفتح صفحة التفاصيل */}
+                      <h3 
+                        onClick={() => navigate(`/product/${product.id}`)}
+                        className="font-bold text-xl mb-2 text-gray-800 truncate cursor-pointer hover:text-[#78a19b] transition-colors"
+                      >
+                        {product.name}
+                      </h3>
 
-                    <div className="flex justify-between items-center mb-6">
-                      <p className="text-[#363636] text-xl font-black">
-                        {product.price} EGP
-                      </p>
-                      <div className="flex items-center gap-1 bg-yellow-50 px-2 py-1 rounded-lg">
-                        <span className="text-[#FFB800] text-sm">★</span>
-                        <span className="text-[#FFB800] text-xs font-bold">
-                          {avgRating} <span className="text-gray-400 font-normal ml-0.5">({product.reviews?.length || 0})</span>
-                        </span>
+                      <div className="flex justify-between items-center mb-6">
+                        <p className="text-[#363636] text-xl font-black">
+                          {product.price} EGP
+                        </p>
+                        <div className="flex items-center gap-1 bg-yellow-50 px-2 py-1 rounded-lg">
+                          <span className="text-[#FFB800] text-sm">★</span>
+                          <span className="text-[#FFB800] text-xs font-bold">
+                            {avgRating} <span className="text-gray-400 font-normal ml-0.5">({product.reviews?.length || 0})</span>
+                          </span>
+                        </div>
                       </div>
                     </div>
 
+                    {/* أزرار التحكم بعد التعديل والديناميكية الجديدة */}
                     <div className="flex gap-3 mt-auto">
                       <button
-                        onClick={() => navigate(`/product/${product.id}`)}
+                        onClick={() => handleAddToCart(product)}
                         className="flex-1 bg-[#4A4A4A] text-white py-3 rounded-xl font-bold text-sm hover:bg-black hover:shadow-lg active:scale-95 transition-all"
                       >
-                        Buy Now
-                      </button>
-                      <button
-                        onClick={() => handleAddToCart(product)}
-                        className="bg-[#78a19b]/20 p-3 rounded-xl text-xl text-[#78a19b] hover:bg-[#78a19b] hover:text-white transition-all active:scale-90"
-                      >
-                        🛒
+                        Add to Cart
                       </button>
                     </div>
                   </div>

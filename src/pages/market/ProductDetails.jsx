@@ -225,15 +225,12 @@ const ProductDetails = () => {
               </div>
             </div>
             <div className="flex flex-col sm:flex-row gap-4">
-              <button className="flex-1 bg-[#4A4A4A] text-white py-4 rounded-2xl font-bold text-lg hover:bg-black transition-all">
-                Buy Now
-              </button>
-
-              <button
+              {/* تعديل هنا: تم تغيير النص لـ Add to Cart وربطه بلوجيك الـ handleAddToCart */}
+              <button 
                 onClick={handleAddToCart}
-                className="bg-[#78a19b]/20 p-4 rounded-2xl text-[#78a19b] text-center"
+                className="flex-1 bg-[#4A4A4A] text-white py-4 rounded-2xl font-bold text-lg hover:bg-black transition-all"
               >
-                🛒
+                Add to Cart
               </button>
             </div>
           </div>
