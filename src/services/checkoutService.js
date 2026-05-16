@@ -157,14 +157,13 @@ export const checkoutService = {
     }
   },
 
-  // 4. حذف منتج من السلة
+  // 4. حذف منتج من السلة (تحديث لتتوافق مع @RequestParam في الباك إند)
   deleteFromCart: async (email, productId) => {
     try {
-      // في الـ DELETE، نرسل البيانات غالباً داخل كائن data إذا كانت في الـ Body
       const response = await API.delete("/api/v1/cart/remove", {
-        data: {
-          email: email,
-          productId: Number(productId),
+        params: {
+          email: email, // ترسل كـ Query Parameter (?email=...)
+          productId: Number(productId), // ترسل كـ Query Parameter (&productId=...)
         },
       });
       return response.data;
