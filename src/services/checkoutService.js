@@ -125,6 +125,19 @@ export const checkoutService = {
     }
   },
 
+  // 💡 الدالة الجديدة لتفريغ السلة بالكامل
+  clearCart: async (email) => {
+    try {
+      const response = await API.delete("/api/v1/cart/clear", {
+        params: { email: email }, // ترسل كـ Query Parameter (?email=...)
+      });
+      return response.data;
+    } catch (error) {
+      console.error("Error clearing cart:", error);
+      throw error.response?.data || "Failed to clear cart";
+    }
+  },
+
   // 2. الإضافة للسلة (تستخدم الإيميل الآن)
   addToCart: async (email, productId, quantity) => {
     try {
